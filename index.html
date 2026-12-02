@@ -800,4 +800,1956 @@
       <!-- SECTION 2: SYSTEM -->
       <section class="section-card" id="secSystem">
         <div class="section-header">
-          <div class="section-title"><span class="section-num">2</span> Modulation, Transf
+          <div class="section-title"><span class="section-num">2</span> Modulation, Transforms &amp; Receiver</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Modulation Mode</span></div>
+          <div class="seg-group" id="modModeGroup">
+            <button class="seg-btn active" data-val="AM">AM</button>
+            <button class="seg-btn" data-val="DSB">DSB-SC</button>
+            <button class="seg-btn" data-val="SSB">SSB</button>
+            <button class="seg-btn" data-val="FM">FM</button>
+          </div>
+        </div>
+
+        <div class="control-group hidden" id="ssbSidebandWrap">
+          <div class="control-label"><span>SSB Sideband Selection</span></div>
+          <div class="seg-group" id="ssbSideGroup">
+            <button class="seg-btn active" data-val="USB">Upper Sideband (USB)</button>
+            <button class="seg-btn" data-val="LSB">Lower Sideband (LSB)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Mathematical Transform View</span></div>
+          <div class="seg-group" id="transformGroup">
+            <button class="seg-btn" data-val="fourier">Fourier (FFT)</button>
+            <button class="seg-btn" data-val="hilbert">Hilbert Analytic</button>
+            <button class="seg-btn active" data-val="both">Both</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkCoherent">Coherent Detection (Product Detector)</label>
+          <label class="switch"><input type="checkbox" id="chkCoherent" checked /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-sub" id="coherentSub">
+          <div class="control-label">
+            <span>Local Oscillator Phase Error (&Delta;&phi;)</span>
+            <span class="control-val" id="valPhaseErr">0&deg;</span>
+          </div>
+          <input type="range" id="inpPhaseErr" min="-90" max="90" step="5" value="0" />
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkBessel">FM Bessel Sidebands &amp; Carson BW</label>
+          <label class="switch"><input type="checkbox" id="chkBessel" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkSuperhet">Superheterodyne IF Stage (f<sub>IF</sub> = 4.0 kHz)</label>
+          <label class="switch"><input type="checkbox" id="chkSuperhet" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkPreDe">Pre-emphasis / De-emphasis (f<sub>c</sub> = 400 Hz)</label>
+          <label class="switch"><input type="checkbox" id="chkPreDe" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom:0;">
+          <label for="chkLinkBudget">Link Budget / Receiver Noise Figure</label>
+          <label class="switch"><input type="checkbox" id="chkLinkBudget" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-sub hidden" id="linkBudgetSub" style="margin-top:7px; margin-bottom:0;">
+          <div class="inline-3">
+            <div>
+              <div class="control-label"><span>P<sub>tx</sub> (dBm)</span></div>
+              <input type="number" id="inpPtx" value="10" min="-30" max="60" step="1" />
+            </div>
+            <div>
+              <div class="control-label"><span>Ant Gain (dBi)</span></div>
+              <input type="number" id="inpGain" value="6" min="-10" max="40" step="1" />
+            </div>
+            <div>
+              <div class="control-label"><span>Rx NF (dB)</span></div>
+              <input type="number" id="inpNF" value="5" min="0" max="20" step="0.5" />
+            </div>
+          </div>
+          <div class="control-label" style="margin-top:7px;">
+            <span>Path / Cable Loss (L<sub>path</sub>)</span>
+            <span class="control-val" id="valPathLoss">120 dB</span>
+          </div>
+          <input type="range" id="inpPathLoss" min="60" max="155" step="1" value="120" />
+        </div>
+      </section>
+
+      <!-- SECTION 3: CHANNEL -->
+      <section class="section-card" id="secChannel">
+        <div class="section-header">
+          <div class="section-title"><span class="section-num">3</span> Channel (Attenuation &amp; AWGN)</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Channel Attenuation (dB)</span>
+            <span class="control-val" id="valAtten">3.0 dB (Gain = 0.708)</span>
+          </div>
+          <input type="range" id="inpAttenDb" min="0" max="36" step="0.5" value="3.0" />
+        </div>
+
+        <div class="control-group inline-2">
+          <div>
+            <div class="control-label"><span>Linear Voltage Gain</span></div>
+            <input type="number" id="inpGainLin" min="0.015" max="1.0" step="0.01" value="0.708" />
+          </div>
+          <div>
+            <div class="control-label"><span>AWGN Noise</span></div>
+            <div class="toggle-row" style="margin-bottom:0; padding:4px 8px;">
+              <label for="chkAwgn" style="font-size:11.5px;">Enabled</label>
+              <label class="switch"><input type="checkbox" id="chkAwgn" checked /><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-label">
+            <span>Channel Pre-Detection SNR</span>
+            <span class="control-val" id="valSnr">22.0 dB</span>
+          </div>
+          <input type="range" id="inpSnr" min="-4" max="45" step="0.5" value="22.0" />
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT DISPLAYS: SECTION 4 -->
+    <section class="displays-column" id="secDisplays">
+      <!-- Live Readout Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Occupied Bandwidth</div>
+          <div class="kpi-value" id="kpiBw">0.50 kHz</div>
+          <div class="kpi-sub" id="kpiBwSub">2 &middot; f_m (AM/DSB)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Signal Power (P<sub>s</sub>)</div>
+          <div class="kpi-value" id="kpiPs">0.00 mW</div>
+          <div class="kpi-sub" id="kpiPsDbm">-0.0 dBm (1&Omega; ref)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Noise Power (P<sub>n</sub>)</div>
+          <div class="kpi-value" id="kpiPn">0.00 mW</div>
+          <div class="kpi-sub" id="kpiPnDbm">-0.0 dBm (in B_rx)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pre-Detection SNR</div>
+          <div class="kpi-value" id="kpiSnrPre">22.0 dB</div>
+          <div class="kpi-sub" id="kpiSnrPreSub">At detector input</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Post-Detection SNR</div>
+          <div class="kpi-value" id="kpiSnrPost">22.0 dB</div>
+          <div class="kpi-sub" id="kpiSnrGain">Processing Gain: +0.0 dB</div>
+        </div>
+      </div>
+
+      <div class="info-strip hidden" id="besselStrip"></div>
+      <div class="info-strip hidden" id="linkStrip"></div>
+
+      <!-- Plots Grid -->
+      <div class="plots-grid">
+        <!-- 1. Time Domain Plot -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint" id="timeZoomInfo">Window: 12.0 ms</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:11px; color:var(--text-muted);">Zoom (ms):</span>
+              <input type="range" id="inpTimeZoom" min="2" max="40" step="1" value="12" style="width:90px;" />
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvTime" class="plot-canvas"></canvas>
+            <div class="hover-readout" id="hrTime"></div>
+          </div>
+        </div>
+
+        <!-- 2. Frequency Domain (FFT) Plot -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint">4096-pt Hann FFT (&Delta;f = 11.7 Hz)</span>
+            <span class="plot-hint" id="fftModeTag">Span: 0 &ndash; 24 kHz</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvFft" class="plot-canvas"></canvas>
+            <div class="hover-readout" id="hrFft"></div>
+          </div>
+        </div>
+
+        <!-- 3. Demodulated vs Original Signal -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint" id="demodInfo">Original vs Recovered + Hilbert</span>
+            <span class="plot-hint" id="demodMethodTag">Detector: Coherent</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvDemod" class="plot-canvas"></canvas>
+            <div class="hover-readout" id="hrDemod"></div>
+          </div>
+        </div>
+
+        <!-- 4. Phasor View -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint">Analytic Complex Envelope z(t)e<sup>-j2&pi;f<sub>c</sub>t</sup></span>
+            <span class="plot-hint" id="phasorStats">Avg |z| = 0.00 V</span>
+          </div>
+          <div class="canvas-wrap square-ish">
+            <canvas id="cvPhasor" class="plot-canvas"></canvas>
+            <div class="hover-readout" id="hrPhasor"></div>
+          </div>
+        </div>
+
+        <!-- 5. Spectrum Waterfall -->
+        <div class="plot-card wide">
+          <div class="plot-toolbar">
+            <span class="plot-hint">Scrolling Time-Frequency Spectrogram (0 &ndash; 24 kHz)</span>
+            <button id="btnClearWaterfall" style="padding:3px 8px; font-size:11px;">Clear Waterfall</button>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="cvWaterfall" class="plot-canvas"></canvas>
+            <div class="hover-readout" id="hrWaterfall"></div>
+          </div>
+        </div>
+
+        <!-- 6. Audio & Video Transceiver -->
+        <div class="plot-card wide">
+          <div class="plot-toolbar">
+            <span class="plot-hint" style="color:#f1f5f9; font-weight:700;">Audio &amp; Video Signal Transceiver (Original vs Channel-Recovered)</span>
+            <span class="plot-hint">Real-time Web Audio &amp; Scanline Video Transmission</span>
+          </div>
+          <div class="media-grid">
+            <!-- Audio Controls -->
+            <div class="media-subcard">
+              <h4>
+                <span>Audio Playback</span>
+                <span class="plot-hint" id="audioStatus">Idle</span>
+              </h4>
+              <div class="audio-btns">
+                <button id="btnPlayOrig" class="primary">&#9654; Play Original</button>
+                <button id="btnPlayRec">&#9654; Play Recovered</button>
+                <button id="btnStopAudio">&#9632; Stop</button>
+              </div>
+              <div class="control-group" style="margin-bottom:6px;">
+                <div class="control-label">
+                  <span>Speaker Volume</span>
+                  <span class="control-val" id="valVol">50%</span>
+                </div>
+                <input type="range" id="inpVol" min="0" max="100" step="2" value="50" />
+              </div>
+              <p style="font-size:11.5px; color:var(--text-muted);">
+                Listen to how AWGN, FM threshold clicks, SSB phase/frequency errors, and pre/de-emphasis affect either the synthesized signal or your uploaded audio file.
+              </p>
+            </div>
+
+            <!-- Video Preview & Reconstruction -->
+            <div class="media-subcard">
+              <h4>
+                <span>Video Preview &amp; Analog Reconstruction (64&times;48 Scanline Modem)</span>
+                <span class="plot-hint" id="videoTimeText">0.0s / 30.0s</span>
+              </h4>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button id="btnPlayVideo" class="primary">&#9654; Play / Pause Video</button>
+                <button id="btnResetVideo">Restart</button>
+                <span class="plot-hint" id="videoSourceLabel">Source: Built-in Test Pattern</span>
+              </div>
+              <div class="video-pair">
+                <div class="video-box">
+                  <span>Original Video Frame</span>
+                  <canvas id="cvVidOrig" width="128" height="96"></canvas>
+                </div>
+                <div class="video-box">
+                  <span>Reconstructed Rx Video</span>
+                  <canvas id="cvVidRec" width="128" height="96"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden Video Element for Uploaded Clips -->
+  <video id="hiddenVideo" muted playsinline crossorigin="anonymous" style="display:none;"></video>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>How to Use &amp; Communication Theory Reference</h2>
+        <button id="btnCloseHelp">Close</button>
+      </div>
+
+      <h3>1. Quick Start Guide</h3>
+      <ul>
+        <li><strong>Input (Section 1):</strong> Choose a synthetic waveform (Sinusoidal, Triangular, Pulse) or upload an Audio / Video file (up to 30 seconds). Adjust <em>f<sub>m</sub></em>, <em>A<sub>m</sub></em>, carrier <em>f<sub>c</sub></em>, and modulation index/deviation.</li>
+        <li><strong>System (Section 2):</strong> Switch between AM, DSB-SC, SSB, and FM. Toggle Fourier vs. Hilbert Transform views, Coherent vs. Envelope detection, FM Bessel sidebands, Superheterodyne IF, Pre/De-emphasis, and Link Budget mode.</li>
+        <li><strong>Channel (Section 3):</strong> Dial in Attenuation (dB or linear gain) and AWGN SNR (dB). All 5 plots, live KPI readouts, audio output, and video reconstruction update automatically.</li>
+      </ul>
+
+      <h3>2. Analog Modulation Theory Checks</h3>
+      <div class="formula">AM: s(t) = A<sub>c</sub>[1 + k<sub>a</sub> m<sub>n</sub>(t)] cos(2&pi;f<sub>c</sub>t), &nbsp; BW = 2 f<sub>m</sub></div>
+      <p>Try setting <strong>k<sub>a</sub> A<sub>m</sub> &gt; 1</strong> (overmodulation) and turning <strong>Coherent Detection OFF</strong>: envelope detection rectifies and distorts the troughs, whereas Coherent Detection recovers it cleanly.</p>
+
+      <div class="formula">DSB-SC: s(t) = A<sub>c</sub> m(t) cos(2&pi;f<sub>c</sub>t), &nbsp; BW = 2 f<sub>m</sub> &nbsp;|&nbsp; SSB: s(t) = A<sub>c</sub>[m(t)cos(&omega;<sub>c</sub>t) &mp; m&#770;(t)sin(&omega;<sub>c</sub>t)], &nbsp; BW = f<sub>m</sub></div>
+      <p>Verify in the <strong>FFT Plot</strong> that SSB suppresses one complete sideband using the <strong>Hilbert Transform</strong> m&#770;(t), halving bandwidth. Adjust <strong>&Delta;&phi;</strong> to 90&deg; in DSB-SC to observe the quadrature null effect (output drops to zero).</p>
+
+      <div class="formula">FM: s(t) = A<sub>c</sub> cos(2&pi;f<sub>c</sub>t + 2&pi;&Delta;f &int; m(&tau;)d&tau;), &nbsp; &beta; = &Delta;f / f<sub>m</sub>, &nbsp; B<sub>Carson</sub> = 2(&Delta;f + f<sub>m</sub>)</div>
+      <p>Enable <strong>FM Bessel Sidebands</strong> and set <strong>&Delta;f / f<sub>m</sub> &approx; 2.405</strong> (e.g., f<sub>m</sub> = 500 Hz, &Delta;f = 1200 Hz): watch the carrier J<sub>0</sub>(&beta;) null out in the FFT plot! Lower SNR below ~10 dB to observe the <strong>FM threshold effect</strong> (spike clicks in demodulated waveform, audio, and video). Enable <strong>Pre/De-emphasis</strong> to observe high-frequency noise suppression in FM.</p>
+
+      <h3>3. Superheterodyne &amp; Link Budget</h3>
+      <ul>
+        <li><strong>Superheterodyne IF:</strong> Mixes the RF signal down to a fixed intermediate frequency <em>f<sub>IF</sub> = 4.0 kHz</em> (shown in violet on the FFT) before bandpass filtering and detection.</li>
+        <li><strong>Link Budget / Noise Figure:</strong> Computes received power <em>P<sub>rx</sub> = P<sub>tx</sub> + 2&middot;G<sub>ant</sub> &minus; L<sub>path</sub></em> and thermal noise floor <em>N = k T<sub>0</sub> B<sub>rx</sub> &middot; F</em>, automatically driving Channel SNR.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================
+    // CONSTANTS & PRECOMPUTED FFT ENGINE (N = 4096, fs = 48 kHz)
+    // =========================================================
+    const FS = 48000;
+    const N = 4096;
+    const LOG_N = 12;
+    const GUARD = 192; // Exclude boundary samples from SNR/time metrics
+    const IF_FREQ = 4000;
+    const K_BOLTZ = 1.380649e-23;
+    const T0 = 290;
+
+    // Precompute bit-reversal & twiddle factors
+    const bitRev = new Uint16Array(N);
+    for (let i = 0; i < N; i++) {
+      let x = i, r = 0;
+      for (let b = 0; b < LOG_N; b++) {
+        r = (r << 1) | (x & 1);
+        x >>= 1;
+      }
+      bitRev[i] = r;
+    }
+
+    const cosTable = new Float64Array(N / 2);
+    const sinTable = new Float64Array(N / 2);
+    for (let i = 0; i < N / 2; i++) {
+      const ang = (2 * Math.PI * i) / N;
+      cosTable[i] = Math.cos(ang);
+      sinTable[i] = Math.sin(ang);
+    }
+
+    const hannWin = new Float64Array(N);
+    let hannSum = 0;
+    for (let i = 0; i < N; i++) {
+      hannWin[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+      hannSum += hannWin[i];
+    }
+    const hannCoherentGain = hannSum / N;
+
+    function fft(re, im, inverse = false) {
+      for (let i = 0; i < N; i++) {
+        const j = bitRev[i];
+        if (i < j) {
+          let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+          tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+        }
+      }
+      const sign = inverse ? 1 : -1;
+      for (let size = 2; size <= N; size <<= 1) {
+        const half = size >> 1;
+        const step = N / size;
+        for (let i = 0; i < N; i += size) {
+          for (let j = 0; j < half; j++) {
+            const idx = j * step;
+            const wr = cosTable[idx];
+            const wi = sign * sinTable[idx];
+            const k = i + j;
+            const l = k + half;
+            const tr = re[l] * wr - im[l] * wi;
+            const ti = re[l] * wi + im[l] * wr;
+            re[l] = re[k] - tr;
+            im[l] = im[k] - ti;
+            re[k] += tr;
+            im[k] += ti;
+          }
+        }
+      }
+      if (inverse) {
+        const invN = 1 / N;
+        for (let i = 0; i < N; i++) {
+          re[i] *= invN;
+          im[i] *= invN;
+        }
+      }
+    }
+
+    function analyticHilbert(realSig) {
+      const re = new Float64Array(N);
+      const im = new Float64Array(N);
+      re.set(realSig);
+      fft(re, im, false);
+      // H[0]=1, H[N/2]=1, H[1..N/2-1]=2, H[N/2+1..N-1]=0
+      for (let k = 1; k < N / 2; k++) {
+        re[k] *= 2;
+        im[k] *= 2;
+      }
+      for (let k = N / 2 + 1; k < N; k++) {
+        re[k] = 0;
+        im[k] = 0;
+      }
+      fft(re, im, true);
+      return { re, im };
+    }
+
+    // FFT Bandpass / Lowpass filter on real signal
+    function fftBandpass(sig, fLow, fHigh) {
+      const re = new Float64Array(N);
+      const im = new Float64Array(N);
+      re.set(sig);
+      fft(re, im, false);
+      const df = FS / N;
+      const trans = Math.max(80, (fHigh - fLow) * 0.08);
+      for (let k = 0; k < N; k++) {
+        const freq = k <= N / 2 ? k * df : (N - k) * df;
+        let g = 0;
+        if (freq >= fLow && freq <= fHigh) {
+          g = 1;
+        } else if (freq >= fLow - trans && freq < fLow && fLow > 0) {
+          g = 0.5 * (1 + Math.cos(Math.PI * (fLow - freq) / trans));
+        } else if (freq > fHigh && freq <= fHigh + trans) {
+          g = 0.5 * (1 + Math.cos(Math.PI * (freq - fHigh) / trans));
+        }
+        re[k] *= g;
+        im[k] *= g;
+      }
+      fft(re, im, true);
+      return re;
+    }
+
+    // First-order bilinear IIR Pre-emphasis / De-emphasis filter
+    // Pre-emphasis: H(s) = (1 + s/w1) / (1 + s/w2), f1 = 400 Hz, f2 = 6500 Hz
+    function applyEmphasis(sig, isDeemphasis) {
+      const f1 = 400;
+      const f2 = 6500;
+      const k1 = Math.tan((Math.PI * f1) / FS);
+      const k2 = Math.tan((Math.PI * f2) / FS);
+      // H_pre(z) = [ (1 + 1/k1) + (1 - 1/k1)z^-1 ] / [ (1 + 1/k2) + (1 - 1/k2)z^-1 ]
+      let b0 = 1 + 1 / k1, b1 = 1 - 1 / k1;
+      let a0 = 1 + 1 / k2, a1 = 1 - 1 / k2;
+      if (isDeemphasis) {
+        [b0, a0] = [a0, b0];
+        [b1, a1] = [a1, b1];
+      }
+      const nb0 = b0 / a0, nb1 = b1 / a0, na1 = a1 / a0;
+      const out = new Float64Array(sig.length);
+      let xPrev = sig[0], yPrev = sig[0];
+      for (let i = 0; i < sig.length; i++) {
+        const x = sig[i];
+        const y = nb0 * x + nb1 * xPrev - na1 * yPrev;
+        out[i] = y;
+        xPrev = x;
+        yPrev = y;
+      }
+      return out;
+    }
+
+    // Bessel J_n(beta) via Miller's downward recurrence
+    function computeBesselSeries(beta, maxOrder = 14) {
+      const J = new Float64Array(maxOrder + 1);
+      if (Math.abs(beta) < 1e-6) {
+        J[0] = 1;
+        return J;
+      }
+      const M = Math.max(maxOrder + 24, Math.ceil(Math.abs(beta)) + 28);
+      const temp = new Float64Array(M + 2);
+      temp[M] = 1e-30;
+      for (let k = M; k >= 1; k--) {
+        temp[k - 1] = ((2 * k) / beta) * temp[k] - temp[k + 1];
+      }
+      let norm = temp[0];
+      for (let k = 2; k <= M; k += 2) {
+        norm += 2 * temp[k];
+      }
+      for (let n = 0; n <= maxOrder; n++) {
+        J[n] = temp[n] / norm;
+      }
+      return J;
+    }
+
+    // Deterministic seeded-ish or Box-Muller AWGN
+    function gaussRand() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // =========================================================
+    // APPLICATION STATE
+    // =========================================================
+    const defaultState = {
+      signalType: "sine", // sine | triangle | pulse | audio | video
+      fm: 250,
+      duty: 35,
+      am: 1.0,
+      fc: 6000,
+      ka: 0.8,
+      df: 1000,
+      modMode: "AM", // AM | DSB | SSB | FM
+      ssbSide: "USB", // USB | LSB
+      transformMode: "both", // fourier | hilbert | both
+      coherent: true,
+      phaseErrDeg: 0,
+      besselOn: true,
+      superhetOn: false,
+      preDeOn: false,
+      linkBudgetOn: false,
+      ptxDbm: 10,
+      antGainDbi: 6,
+      rxNfDb: 5,
+      pathLossDb: 120,
+      attenDb: 3.0,
+      awgnOn: true,
+      snrDb: 22.0,
+      timeZoomMs: 12,
+      volume: 0.5
+    };
+
+    const state = { ...defaultState };
+
+    // Media buffers
+    let uploadedAudioBuffer = null; // Float32Array @ 48kHz
+    let audioCursor = 0;
+    let audioPlayMode = "none"; // none | orig | rec
+    let audioCtx = null;
+    let scriptNode = null;
+    let gainNode = null;
+
+    // Video state
+    let videoIsUploaded = false;
+    let videoPlaying = false;
+    let videoDemoTime = 0;
+    const VID_W = 64;
+    const VID_H = 48;
+    const vidSampleCanvas = document.createElement("canvas");
+    vidSampleCanvas.width = VID_W;
+    vidSampleCanvas.height = VID_H;
+    const vidSampleCtx = vidSampleCanvas.getContext("2d", { willReadFrequently: true });
+    let currentVideoFrameSig = new Float64Array(N);
+
+    // Waterfall buffer (history of FFT dB rows)
+    const WF_ROWS = 110;
+    const WF_BINS = 512; // 0..24 kHz
+    const waterfallHistory = [];
+
+    // Latest DSP snapshot for plotting & hover
+    let lastSim = null;
+
+    // =========================================================
+    // DOM REFERENCES
+    // =========================================================
+    const $ = (id) => document.getElementById(id);
+
+    const hiddenVideo = $("hiddenVideo");
+    const cvVidOrig = $("cvVidOrig");
+    const cvVidRec = $("cvVidRec");
+    const ctxVidOrig = cvVidOrig.getContext("2d");
+    const ctxVidRec = cvVidRec.getContext("2d");
+
+    // =========================================================
+    // SIGNAL SOURCE GENERATOR
+    // =========================================================
+    function generateMessageBlock(length, phaseOffset = 0, audioOffset = null) {
+      const m = new Float64Array(length);
+      const A = state.am;
+
+      if (state.signalType === "audio" && uploadedAudioBuffer) {
+        const start = audioOffset !== null ? audioOffset : audioCursor;
+        const len = uploadedAudioBuffer.length;
+        for (let i = 0; i < length; i++) {
+          m[i] = A * uploadedAudioBuffer[(start + i) % len];
+        }
+        return m;
+      }
+
+      if (state.signalType === "video") {
+        for (let i = 0; i < length; i++) {
+          m[i] = A * currentVideoFrameSig[i];
+        }
+        return m;
+      }
+
+      const f = state.fm;
+      const d = state.duty / 100;
+      for (let i = 0; i < length; i++) {
+        const t = i / FS;
+        const cyc = (f * t + phaseOffset) % 1;
+        const p = cyc < 0 ? cyc + 1 : cyc;
+        if (state.signalType === "sine") {
+          m[i] = A * Math.sin(2 * Math.PI * p);
+        } else if (state.signalType === "triangle") {
+          m[i] = A * (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * p));
+        } else if (state.signalType === "pulse") {
+          // Bipolar zero-mean pulse centered around 0
+          m[i] = p < d ? A : -A;
+        }
+      }
+      return m;
+    }
+
+    // =========================================================
+    // CORE ANALOG COMMUNICATION DSP PIPELINE
+    // =========================================================
+    function getOccupiedBandwidth() {
+      const fmEff = (state.signalType === "audio" || state.signalType === "video") ? 1800 : state.fm;
+      if (state.modMode === "AM" || state.modMode === "DSB") {
+        return { bw: 2 * fmEff, desc: "2 · f_m (DSB)" };
+      }
+      if (state.modMode === "SSB") {
+        return { bw: fmEff, desc: "f_m (SSB)" };
+      }
+      // FM Carson's Rule
+      return { bw: 2 * (state.df + fmEff), desc: "2(Δf + f_m) Carson" };
+    }
+
+    function runSimulation(messageIn = null) {
+      const mOrig = messageIn || generateMessageBlock(N);
+
+      // 1. Optional Pre-emphasis
+      const mTx = state.preDeOn ? applyEmphasis(mOrig, false) : mOrig;
+
+      // 2. Hilbert transform of message (needed for SSB & Hilbert display)
+      const mAnalytic = analyticHilbert(mOrig);
+      const mTxAnalytic = state.preDeOn ? analyticHilbert(mTx) : mAnalytic;
+
+      // 3. Modulator (A_c = 1.0 V nominal)
+      const Ac = 1.0;
+      const fc = state.fc;
+      const sTx = new Float64Array(N);
+
+      if (state.modMode === "AM") {
+        for (let i = 0; i < N; i++) {
+          const t = i / FS;
+          const env = 1 + state.ka * mTx[i];
+          sTx[i] = Ac * env * Math.cos(2 * Math.PI * fc * t);
+        }
+      } else if (state.modMode === "DSB") {
+        for (let i = 0; i < N; i++) {
+          const t = i / FS;
+          sTx[i] = Ac * mTx[i] * Math.cos(2 * Math.PI * fc * t);
+        }
+      } else if (state.modMode === "SSB") {
+        const sign = state.ssbSide === "USB" ? -1 : 1;
+        const mHat = mTxAnalytic.im;
+        for (let i = 0; i < N; i++) {
+          const t = i / FS;
+          const wt = 2 * Math.PI * fc * t;
+          sTx[i] = Ac * (mTx[i] * Math.cos(wt) + sign * mHat[i] * Math.sin(wt));
+        }
+      } else if (state.modMode === "FM") {
+        let phase = 0;
+        const kPhase = (2 * Math.PI * state.df) / FS;
+        for (let i = 0; i < N; i++) {
+          const t = i / FS;
+          phase += kPhase * mTx[i];
+          sTx[i] = Ac * Math.cos(2 * Math.PI * fc * t + phase);
+        }
+      }
+
+      // 4. Channel: Attenuation & Link Budget
+      const { bw, desc: bwDesc } = getOccupiedBandwidth();
+      const bRx = Math.min(FS * 0.45, Math.max(400, bw * 1.15));
+
+      let attenDbEff = state.attenDb;
+      let targetSnrDb = state.snrDb;
+      let linkInfo = null;
+
+      if (state.linkBudgetOn) {
+        const prxDbm = state.ptxDbm + 2 * state.antGainDbi - state.pathLossDb;
+        const noiseFloorDbm = 10 * Math.log10(K_BOLTZ * T0 * bRx * 1000) + state.rxNfDb;
+        targetSnrDb = prxDbm - noiseFloorDbm;
+        attenDbEff = Math.max(0, Math.min(48, (state.pathLossDb - 2 * state.antGainDbi) * 0.2));
+        linkInfo = { prxDbm, noiseFloorDbm, snrLink: targetSnrDb };
+      }
+
+      const gainLin = Math.pow(10, -attenDbEff / 20);
+      const rSig = new Float64Array(N);
+      let pSigSum = 0;
+      for (let i = 0; i < N; i++) {
+        rSig[i] = gainLin * sTx[i];
+        if (i >= GUARD && i < N - GUARD) {
+          pSigSum += rSig[i] * rSig[i];
+        }
+      }
+      const pSig = pSigSum / (N - 2 * GUARD);
+
+      // 5. AWGN scaled to produce target pre-detection SNR inside receiver bandwidth bRx
+      const rawNoise = new Float64Array(N);
+      if (state.awgnOn) {
+        // Noise variance per sample across [0, FS/2]: after BPF of width bRx, variance scales by bRx / (FS/2)
+        const snrLin = Math.pow(10, targetSnrDb / 10);
+        const pNoiseInBand = pSig / Math.max(snrLin, 1e-6);
+        const totalNoiseVar = pNoiseInBand * ((FS / 2) / bRx);
+        const sigma = Math.sqrt(totalNoiseVar);
+        for (let i = 0; i < N; i++) {
+          rawNoise[i] = sigma * gaussRand();
+        }
+      }
+
+      const rChannel = new Float64Array(N);
+      for (let i = 0; i < N; i++) {
+        rChannel[i] = rSig[i] + rawNoise[i];
+      }
+
+      // 6. Receiver Front-End BPF (+ optional Superheterodyne IF Stage)
+      const rfLow = Math.max(100, fc - bRx * 0.55);
+      const rfHigh = Math.min(FS / 2 - 150, fc + bRx * 0.55);
+      const rRfSig = fftBandpass(rSig, rfLow, rfHigh);
+      const rRfNoise = fftBandpass(rawNoise, rfLow, rfHigh);
+
+      let rxDetectSig = new Float64Array(N);
+      let rxDetectNoise = new Float64Array(N);
+      let fDetect = fc;
+      let ifCombined = null;
+
+      if (state.superhetOn) {
+        // High-side injection for fc <= 8.5 kHz, low-side above 8.5 kHz to avoid aliasing
+        const fLo = fc <= 8500 ? fc + IF_FREQ : fc - IF_FREQ;
+        const mixedSig = new Float64Array(N);
+        const mixedNoise = new Float64Array(N);
+        for (let i = 0; i < N; i++) {
+          const lo = 2 * Math.cos(2 * Math.PI * fLo * (i / FS));
+          mixedSig[i] = rRfSig[i] * lo;
+          mixedNoise[i] = rRfNoise[i] * lo;
+        }
+        const ifLow = Math.max(150, IF_FREQ - bRx * 0.55);
+        const ifHigh = Math.min(FS / 2 - 150, IF_FREQ + bRx * 0.55);
+        rxDetectSig = fftBandpass(mixedSig, ifLow, ifHigh);
+        rxDetectNoise = fftBandpass(mixedNoise, ifLow, ifHigh);
+        fDetect = IF_FREQ;
+        ifCombined = new Float64Array(N);
+        for (let i = 0; i < N; i++) ifCombined[i] = rxDetectSig[i] + rxDetectNoise[i];
+      } else {
+        rxDetectSig = rRfSig;
+        rxDetectNoise = rRfNoise;
+      }
+
+      const rxPreDet = new Float64Array(N);
+      let psPre = 0, pnPre = 0;
+      for (let i = 0; i < N; i++) {
+        rxPreDet[i] = rxDetectSig[i] + rxDetectNoise[i];
+        if (i >= GUARD && i < N - GUARD) {
+          psPre += rxDetectSig[i] * rxDetectSig[i];
+          pnPre += rxDetectNoise[i] * rxDetectNoise[i];
+        }
+      }
+      psPre /= (N - 2 * GUARD);
+      pnPre /= (N - 2 * GUARD);
+      const snrPreDb = pnPre > 1e-14 ? 10 * Math.log10(psPre / pnPre) : 65.0;
+
+      // 7. Analytic Signal of Rx for Phasor View, Envelope Detection, and FM Discriminator
+      const rxAnalytic = analyticHilbert(rxPreDet);
+      const phasorI = new Float64Array(N);
+      const phasorQ = new Float64Array(N);
+      for (let i = 0; i < N; i++) {
+        const ang = 2 * Math.PI * fDetect * (i / FS);
+        const c = Math.cos(ang), s = Math.sin(ang);
+        // Multiply z(t) by exp(-j 2 pi f_detect t)
+        phasorI[i] = rxAnalytic.re[i] * c + rxAnalytic.im[i] * s;
+        phasorQ[i] = rxAnalytic.im[i] * c - rxAnalytic.re[i] * s;
+      }
+
+      // 8. Demodulator
+      const phiErr = (state.phaseErrDeg * Math.PI) / 180;
+      const fmCutoff = (state.signalType === "audio" || state.signalType === "video")
+        ? 3600
+        : Math.min(4500, Math.max(900, state.fm * 2.4));
+
+      let demodRaw = new Float64Array(N);
+
+      if (state.modMode === "AM") {
+        if (state.coherent) {
+          for (let i = 0; i < N; i++) {
+            const lo = 2 * Math.cos(2 * Math.PI * fDetect * (i / FS) + phiErr);
+            demodRaw[i] = rxPreDet[i] * lo;
+          }
+          demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
+          // Remove DC carrier term & normalize by ka * gainLin
+          let mean = 0;
+          for (let i = GUARD; i < N - GUARD; i++) mean += demodRaw[i];
+          mean /= (N - 2 * GUARD);
+          const scale = Math.max(1e-4, state.ka * gainLin);
+          for (let i = 0; i < N; i++) demodRaw[i] = (demodRaw[i] - mean) / scale;
+        } else {
+          // Envelope detector: |z(t)|
+          for (let i = 0; i < N; i++) {
+            demodRaw[i] = Math.hypot(rxAnalytic.re[i], rxAnalytic.im[i]);
+          }
+          demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
+          let mean = 0;
+          for (let i = GUARD; i < N - GUARD; i++) mean += demodRaw[i];
+          mean /= (N - 2 * GUARD);
+          const scale = Math.max(1e-4, state.ka * gainLin);
+          for (let i = 0; i < N; i++) demodRaw[i] = (demodRaw[i] - mean) / scale;
+        }
+      } else if (state.modMode === "DSB" || state.modMode === "SSB") {
+        if (state.coherent) {
+          for (let i = 0; i < N; i++) {
+            const lo = 2 * Math.cos(2 * Math.PI * fDetect * (i / FS) + phiErr);
+            demodRaw[i] = (rxPreDet[i] * lo) / Math.max(1e-4, gainLin);
+          }
+          demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
+        } else {
+          // Non-coherent envelope of DSB/SSB causes severe full-wave rectification distortion
+          for (let i = 0; i < N; i++) {
+            demodRaw[i] = Math.hypot(rxAnalytic.re[i], rxAnalytic.im[i]) / Math.max(1e-4, gainLin);
+          }
+          demodRaw = fftBandpass(demodRaw, 15, fmCutoff);
+        }
+      } else if (state.modMode === "FM") {
+        // Quadrature FM discriminator on downconverted complex baseband b[n] = phasorI + j*phasorQ
+        const norm = FS / (2 * Math.PI * state.df);
+        for (let i = 1; i < N; i++) {
+          const reProd = phasorI[i] * phasorI[i - 1] + phasorQ[i] * phasorQ[i - 1];
+          const imProd = phasorQ[i] * phasorI[i - 1] - phasorI[i] * phasorQ[i - 1];
+          demodRaw[i] = norm * Math.atan2(imProd, reProd);
+        }
+        demodRaw[0] = demodRaw[1];
+        demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
+      }
+
+      // 9. Optional De-emphasis
+      const mRec = state.preDeOn ? applyEmphasis(demodRaw, true) : demodRaw;
+
+      // 10. Post-Detection SNR (projection of mRec onto mOrig over central window)
+      let dot = 0, normM = 0, normRec = 0;
+      for (let i = GUARD; i < N - GUARD; i++) {
+        dot += mRec[i] * mOrig[i];
+        normM += mOrig[i] * mOrig[i];
+        normRec += mRec[i] * mRec[i];
+      }
+      let snrPostDb = 0;
+      if (normM > 1e-12 && normRec > 1e-12) {
+        const alpha = dot / normM;
+        let errPow = 0, sigPow = 0;
+        for (let i = GUARD; i < N - GUARD; i++) {
+          const sComp = alpha * mOrig[i];
+          const eComp = mRec[i] - sComp;
+          sigPow += sComp * sComp;
+          errPow += eComp * eComp;
+        }
+        // Penalize severe phase-null attenuation in DSB/AM coherent error
+        if (Math.abs(alpha) < 0.08 && (state.modMode === "DSB" || state.modMode === "AM") && state.coherent) {
+          snrPostDb = -20;
+        } else {
+          snrPostDb = errPow > 1e-12 ? Math.min(65, 10 * Math.log10(sigPow / errPow)) : 65;
+        }
+      }
+
+      // 11. Compute FFT Magnitude Spectra (dB)
+      const specChannelDb = computeSpectrumDb(rChannel, false);
+      const specMsgDb = computeSpectrumDb(mOrig, false);
+      const specIfDb = ifCombined ? computeSpectrumDb(ifCombined, false) : null;
+      const specHilbertDb = computeSpectrumDb(rxPreDet, true);
+
+      // Update waterfall history
+      const wfRow = new Float32Array(WF_BINS);
+      for (let b = 0; b < WF_BINS; b++) {
+        const idx = Math.floor((b / WF_BINS) * (N / 2));
+        wfRow[b] = specChannelDb[idx];
+      }
+      waterfallHistory.unshift(wfRow);
+      if (waterfallHistory.length > WF_ROWS) waterfallHistory.pop();
+
+      // Bessel sidebands if FM
+      const beta = state.df / Math.max(1, state.fm);
+      const bessel = state.modMode === "FM" ? computeBesselSeries(beta, 10) : null;
+
+      lastSim = {
+        mOrig,
+        mHilbert: mAnalytic.im,
+        sTx,
+        rChannel,
+        mRec,
+        phasorI,
+        phasorQ,
+        specChannelDb,
+        specMsgDb,
+        specIfDb,
+        specHilbertDb,
+        bw,
+        bwDesc,
+        psPre,
+        pnPre,
+        snrPreDb,
+        snrPostDb,
+        gainLin,
+        bessel,
+        beta,
+        linkInfo
+      };
+
+      updateReadouts();
+      drawAllPlots();
+      return lastSim;
+    }
+
+    function computeSpectrumDb(sig, analyticOnlyPos) {
+      const re = new Float64Array(N);
+      const im = new Float64Array(N);
+      for (let i = 0; i < N; i++) {
+        re[i] = sig[i] * hannWin[i];
+      }
+      fft(re, im, false);
+      const magDb = new Float64Array(N / 2);
+      const norm = 2 / (N * hannCoherentGain);
+      for (let k = 0; k < N / 2; k++) {
+        let m = Math.hypot(re[k], im[k]) * norm;
+        if (k === 0) m *= 0.5;
+        if (analyticOnlyPos) m *= 1.0; // one-sided analytic representation
+        magDb[k] = 20 * Math.log10(Math.max(m, 1e-6));
+      }
+      return magDb;
+    }
+
+    // =========================================================
+    // UI READOUTS UPDATE
+    // =========================================================
+    function updateReadouts() {
+      if (!lastSim) return;
+      const s = lastSim;
+
+      $("kpiBw").textContent = s.bw >= 1000 ? `${(s.bw / 1000).toFixed(2)} kHz` : `${s.bw.toFixed(0)} Hz`;
+      $("kpiBwSub").textContent = s.bwDesc;
+
+      const psMw = s.psPre * 1000;
+      const pnMw = s.pnPre * 1000;
+      $("kpiPs").textContent = psMw >= 1 ? `${psMw.toFixed(2)} mW` : `${(psMw * 1000).toFixed(1)} µW`;
+      $("kpiPsDbm").textContent = `${(10 * Math.log10(Math.max(psMw, 1e-12))).toFixed(1)} dBm (1Ω ref)`;
+
+      $("kpiPn").textContent = pnMw >= 1 ? `${pnMw.toFixed(2)} mW` : `${(pnMw * 1000).toFixed(2)} µW`;
+      $("kpiPnDbm").textContent = state.awgnOn
+        ? `${(10 * Math.log10(Math.max(pnMw, 1e-12))).toFixed(1)} dBm (in B_rx)`
+        : "AWGN Off";
+
+      $("kpiSnrPre").textContent = s.snrPreDb > 60 ? "> 60 dB" : `${s.snrPreDb.toFixed(1)} dB`;
+      $("kpiSnrPreSub").textContent = state.superhetOn ? `At IF (${(IF_FREQ / 1000).toFixed(1)} kHz)` : "At RF detector";
+
+      $("kpiSnrPost").textContent = s.snrPostDb > 60 ? "> 60 dB" : `${s.snrPostDb.toFixed(1)} dB`;
+      const procGain = s.snrPostDb - s.snrPreDb;
+      $("kpiSnrGain").textContent = `Processing Gain: ${procGain >= 0 ? "+" : ""}${procGain.toFixed(1)} dB`;
+      $("kpiSnrGain").style.color = procGain >= 0 ? "var(--accent-green)" : "var(--accent-rose)";
+
+      // Status pill
+      const srcLabel = state.signalType.charAt(0).toUpperCase() + state.signalType.slice(1);
+      $("statusBadge").textContent = `${state.modMode} • ${srcLabel} • fs = 48 kHz`;
+
+      // Detector tag
+      if (state.modMode === "FM") {
+        $("demodMethodTag").textContent = "Detector: Quadrature Discriminator";
+      } else if (state.coherent) {
+        $("demodMethodTag").textContent = `Detector: Coherent (Δφ=${state.phaseErrDeg}°)`;
+      } else {
+        $("demodMethodTag").textContent = "Detector: Non-Coherent Envelope";
+      }
+
+      // Bessel readout strip
+      const besselStrip = $("besselStrip");
+      if (state.besselOn && state.modMode === "FM" && s.bessel) {
+        besselStrip.classList.remove("hidden");
+        const J = s.bessel;
+        besselStrip.innerHTML =
+          `<span><b>FM Bessel Sidebands</b> (&beta; = ${s.beta.toFixed(2)}, B<sub>Carson</sub> = ${(s.bw / 1000).toFixed(2)} kHz):</span>` +
+          `<span>J<sub>0</sub>=${J[0].toFixed(3)}</span>` +
+          `<span>J<sub>1</sub>=${J[1].toFixed(3)}</span>` +
+          `<span>J<sub>2</sub>=${J[2].toFixed(3)}</span>` +
+          `<span>J<sub>3</sub>=${J[3].toFixed(3)}</span>` +
+          `<span>J<sub>4</sub>=${J[4].toFixed(3)}</span>` +
+          `<span>J<sub>5</sub>=${J[5].toFixed(3)}</span>`;
+      } else {
+        besselStrip.classList.add("hidden");
+      }
+
+      // Link Budget strip
+      const linkStrip = $("linkStrip");
+      if (state.linkBudgetOn && s.linkInfo) {
+        linkStrip.classList.remove("hidden");
+        const l = s.linkInfo;
+        linkStrip.innerHTML =
+          `<span><b>Link Budget:</b> P<sub>rx</sub> = ${l.prxDbm.toFixed(1)} dBm</span>` +
+          `<span>Thermal Noise (kT<sub>0</sub>BF) = ${l.noiseFloorDbm.toFixed(1)} dBm</span>` +
+          `<span>Link SNR = ${l.snrLink.toFixed(1)} dB</span>`;
+      } else {
+        linkStrip.classList.add("hidden");
+      }
+    }
+
+    // =========================================================
+    // HIGH-DPI CANVAS PLOTTING UTILITIES
+    // =========================================================
+    function prepCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(200, Math.round(rect.width * dpr));
+      const h = Math.max(120, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: rect.width, H: rect.height };
+    }
+
+    function drawPlotChrome(ctx, W, H, title, xLabel, yLabel, xMin, xMax, yMin, yMax, legendItems, padOverride = null) {
+      const pad = padOverride || { l: 54, r: 16, t: 30, b: 34 };
+      const pw = W - pad.l - pad.r;
+      const ph = H - pad.t - pad.b;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090e1a";
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines (5x4)
+      ctx.strokeStyle = "#1a253a";
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "#94a3b8";
+
+      const nx = 6, ny = 4;
+      for (let i = 0; i <= nx; i++) {
+        const x = pad.l + (i / nx) * pw;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + ph);
+        ctx.stroke();
+        const val = xMin + (i / nx) * (xMax - xMin);
+        const txt = Math.abs(val) >= 100 ? val.toFixed(0) : val.toFixed(1);
+        ctx.textAlign = "center";
+        ctx.fillText(txt, x, pad.t + ph + 13);
+      }
+
+      for (let j = 0; j <= ny; j++) {
+        const y = pad.t + (j / ny) * ph;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(pad.l + pw, y);
+        ctx.stroke();
+        const val = yMax - (j / ny) * (yMax - yMin);
+        const txt = Math.abs(val) >= 10 ? val.toFixed(0) : val.toFixed(2);
+        ctx.textAlign = "right";
+        ctx.fillText(txt, pad.l - 6, y + 3.5);
+      }
+
+      // Zero axis highlight if inside range
+      if (yMin < 0 && yMax > 0) {
+        const y0 = pad.t + (yMax / (yMax - yMin)) * ph;
+        ctx.strokeStyle = "#2d3f5e";
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y0);
+        ctx.lineTo(pad.l + pw, y0);
+        ctx.stroke();
+      }
+
+      // Frame border
+      ctx.strokeStyle = "#2c3d59";
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      // Title
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(title, pad.l, 18);
+
+      // Axis labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(xLabel, pad.l + pw / 2, H - 5);
+
+      ctx.save();
+      ctx.translate(14, pad.t + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+
+      // Legend
+      if (legendItems && legendItems.length) {
+        let lx = W - pad.r - 4;
+        ctx.font = "10.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        for (let i = legendItems.length - 1; i >= 0; i--) {
+          const item = legendItems[i];
+          const tw = ctx.measureText(item.label).width;
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(item.label, lx, 18);
+          lx -= tw + 6;
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(lx - 14, 14.5);
+          ctx.lineTo(lx, 14.5);
+          ctx.stroke();
+          lx -= 24;
+        }
+      }
+
+      return { pad, pw, ph };
+    }
+
+    function drawTrace(ctx, pad, pw, ph, data, startIdx, count, yMin, yMax, color, lineWidth = 1.6, dashed = false) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.setLineDash(dashed ? [5, 4] : []);
+      ctx.beginPath();
+
+      const step = Math.max(1, Math.floor(count / (pw * 2)));
+      for (let i = 0; i < count; i += step) {
+        const idx = startIdx + i;
+        if (idx >= data.length) break;
+        const x = pad.l + (i / (count - 1)) * pw;
+        const yNorm = (yMax - data[idx]) / (yMax - yMin);
+        const y = pad.t + yNorm * ph;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================
+    // PLOT 1: TIME DOMAIN
+    // =========================================================
+    function drawTimePlot() {
+      if (!lastSim) return;
+      const cv = $("cvTime");
+      const { ctx, W, H } = prepCanvas(cv);
+      const zoomMs = state.timeZoomMs;
+      const count = Math.min(N - 2 * GUARD, Math.round((zoomMs / 1000) * FS));
+      const start = GUARD;
+
+      let yPeak = Math.max(1.2, state.am * 1.25);
+      for (let i = start; i < start + count; i += 4) {
+        yPeak = Math.max(yPeak, Math.abs(lastSim.rChannel[i]) * 1.15);
+      }
+      yPeak = Math.min(4.0, Math.ceil(yPeak * 4) / 4);
+
+      const legend = [
+        { label: "m(t) Input", color: "#38bdf8" },
+        { label: "s(t) Modulated", color: "#fbbf24" },
+        { label: "r(t) Rx Channel", color: "#fb7185" }
+      ];
+
+      const { pad, pw, ph } = drawPlotChrome(
+        ctx, W, H,
+        "Time Domain: Baseband & Passband Channel",
+        "Time (ms)", "Amplitude (V)",
+        0, zoomMs, -yPeak, yPeak, legend
+      );
+
+      drawTrace(ctx, pad, pw, ph, lastSim.rChannel, start, count, -yPeak, yPeak, "rgba(251, 113, 133, 0.72)", 1.15);
+      drawTrace(ctx, pad, pw, ph, lastSim.sTx, start, count, -yPeak, yPeak, "rgba(251, 191, 36, 0.82)", 1.25);
+      drawTrace(ctx, pad, pw, ph, lastSim.mOrig, start, count, -yPeak, yPeak, "#38bdf8", 2.0);
+    }
+
+    // =========================================================
+    // PLOT 2: FREQUENCY DOMAIN (FFT + BESSEL + HILBERT + IF)
+    // =========================================================
+    function drawFftPlot() {
+      if (!lastSim) return;
+      const cv = $("cvFft");
+      const { ctx, W, H } = prepCanvas(cv);
+      const yMin = -90, yMax = 10;
+      const fMaxKhz = 24.0;
+
+      const legend = [{ label: "Rx Channel", color: "#38bdf8" }];
+      if (state.transformMode === "hilbert" || state.transformMode === "both") {
+        legend.push({ label: "Hilbert Analytic", color: "#34d399" });
+      }
+      if (state.superhetOn) {
+        legend.push({ label: "IF Stage (4 kHz)", color: "#a78bfa" });
+      }
+      if (state.besselOn && state.modMode === "FM") {
+        legend.push({ label: "Bessel Jn(β)", color: "#fbbf24" });
+      }
+
+      const { pad, pw, ph } = drawPlotChrome(
+        ctx, W, H,
+        "Frequency Domain (FFT Magnitude Spectrum)",
+        "Frequency (kHz)", "Magnitude (dB)",
+        0, fMaxKhz, yMin, yMax, legend
+      );
+
+      const bins = N / 2;
+      if (state.transformMode === "hilbert" || state.transformMode === "both") {
+        drawTrace(ctx, pad, pw, ph, lastSim.specHilbertDb, 0, bins, yMin, yMax, "rgba(52, 211, 153, 0.55)", 1.3);
+      }
+      if (state.transformMode === "fourier" || state.transformMode === "both") {
+        drawTrace(ctx, pad, pw, ph, lastSim.specChannelDb, 0, bins, yMin, yMax, "#38bdf8", 1.6);
+      }
+      if (state.superhetOn && lastSim.specIfDb) {
+        drawTrace(ctx, pad, pw, ph, lastSim.specIfDb, 0, bins, yMin, yMax, "#a78bfa", 1.5, true);
+      }
+
+      // Overlay FM Bessel theoretical sideband stems
+      if (state.besselOn && state.modMode === "FM" && lastSim.bessel) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.l, pad.t, pw, ph);
+        ctx.clip();
+        const J = lastSim.bessel;
+        const fcKhz = state.fc / 1000;
+        const fmKhz = state.fm / 1000;
+        const attenDb = 20 * Math.log10(Math.max(1e-4, lastSim.gainLin));
+
+        for (let n = -8; n <= 8; n++) {
+          const fKhz = fcKhz + n * fmKhz;
+          if (fKhz <= 0 || fKhz >= fMaxKhz) continue;
+          const amp = Math.abs(J[Math.abs(n)]);
+          if (amp < 1e-3) continue;
+          const db = 20 * Math.log10(amp) + attenDb;
+          const x = pad.l + (fKhz / fMaxKhz) * pw;
+          const y = pad.t + ((yMax - Math.max(yMin, db)) / (yMax - yMin)) * ph;
+
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.t + ph);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(x, y, 2.8, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================
+    // PLOT 3: DEMODULATED VS ORIGINAL
+    // =========================================================
+    function drawDemodPlot() {
+      if (!lastSim) return;
+      const cv = $("cvDemod");
+      const { ctx, W, H } = prepCanvas(cv);
+      const zoomMs = state.timeZoomMs;
+      const count = Math.min(N - 2 * GUARD, Math.round((zoomMs / 1000) * FS));
+      const start = GUARD;
+
+      let yPeak = Math.max(1.2, state.am * 1.35);
+      for (let i = start; i < start + count; i += 4) {
+        yPeak = Math.max(yPeak, Math.abs(lastSim.mRec[i]) * 1.15);
+      }
+      yPeak = Math.min(4.0, Math.ceil(yPeak * 4) / 4);
+
+      const legend = [
+        { label: "m(t) Original", color: "#38bdf8" },
+        { label: "m̂(t) Demodulated", color: "#34d399" }
+      ];
+      if (state.transformMode === "hilbert" || state.transformMode === "both") {
+        legend.push({ label: "m_H(t) Hilbert", color: "#a78bfa" });
+      }
+
+      const { pad, pw, ph } = drawPlotChrome(
+        ctx, W, H,
+        "Demodulated Output vs Original Message",
+        "Time (ms)", "Amplitude (V)",
+        0, zoomMs, -yPeak, yPeak, legend
+      );
+
+      if (state.transformMode === "hilbert" || state.transformMode === "both") {
+        drawTrace(ctx, pad, pw, ph, lastSim.mHilbert, start, count, -yPeak, yPeak, "rgba(167, 139, 250, 0.55)", 1.3, true);
+      }
+      drawTrace(ctx, pad, pw, ph, lastSim.mOrig, start, count, -yPeak, yPeak, "#38bdf8", 2.0);
+      drawTrace(ctx, pad, pw, ph, lastSim.mRec, start, count, -yPeak, yPeak, "#34d399", 1.8);
+    }
+
+    // =========================================================
+    // PLOT 4: ANALYTIC PHASOR VIEW (I / Q PLANE)
+    // =========================================================
+    function drawPhasorPlot() {
+      if (!lastSim) return;
+      const cv = $("cvPhasor");
+      const { ctx, W, H } = prepCanvas(cv);
+
+      const I = lastSim.phasorI;
+      const Q = lastSim.phasorQ;
+      const start = GUARD;
+      const count = Math.min(1200, N - 2 * GUARD);
+
+      let maxR = 0.5;
+      let avgR = 0;
+      for (let i = start; i < start + count; i++) {
+        const r = Math.hypot(I[i], Q[i]);
+        avgR += r;
+        if (r > maxR) maxR = r;
+      }
+      avgR /= count;
+      $("phasorStats").textContent = `Avg |z| = ${avgR.toFixed(2)} V`;
+
+      const lim = Math.ceil(maxR * 1.25 * 4) / 4;
+      const legend = [
+        { label: "I/Q Trajectory", color: "#38bdf8" },
+        { label: "Instantaneous Phasor", color: "#fbbf24" }
+      ];
+
+      const { pad, pw, ph } = drawPlotChrome(
+        ctx, W, H,
+        "Analytic Phasor View (Baseband I/Q Plane)",
+        "In-Phase I (V)", "Quadrature Q (V)",
+        -lim, lim, -lim, lim, legend
+      );
+
+      // Keep aspect-ratio square inside plot area
+      const cx = pad.l + pw / 2;
+      const cy = pad.t + ph / 2;
+      const radPx = Math.min(pw, ph) * 0.44;
+      const scale = radPx / lim;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+
+      // Nominal unattenuated/attenuated carrier reference circle
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, lastSim.gainLin * scale, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Trajectory
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = start; i < start + count; i += 2) {
+        const px = cx + I[i] * scale;
+        const py = cy - Q[i] * scale;
+        if (i === start) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Instantaneous phasor arrow (mid-buffer)
+      const k = start + Math.floor(count * 0.65);
+      const ax = cx + I[k] * scale;
+      const ay = cy - Q[k] * scale;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(ax, ay, 4, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================
+    // PLOT 5: SPECTRUM WATERFALL (SPECTROGRAM)
+    // =========================================================
+    function dbToColor(db) {
+      // Map [-85, 5] dB -> deep navy -> cyan -> emerald -> amber -> white
+      const t = Math.max(0, Math.min(1, (db + 85) / 90));
+      let r, g, b;
+      if (t < 0.25) {
+        const u = t / 0.25;
+        r = 9; g = Math.round(14 + u * 45); b = Math.round(28 + u * 95);
+      } else if (t < 0.55) {
+        const u = (t - 0.25) / 0.30;
+        r = Math.round(9 + u * 35); g = Math.round(59 + u * 150); b = Math.round(123 + u * 115);
+      } else if (t < 0.82) {
+        const u = (t - 0.55) / 0.27;
+        r = Math.round(44 + u * 207); g = Math.round(209 - u * 15); b = Math.round(238 - u * 200);
+      } else {
+        const u = (t - 0.82) / 0.18;
+        r = 251; g = Math.round(194 + u * 55); b = Math.round(38 + u * 200);
+      }
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function drawWaterfallPlot() {
+      const cv = $("cvWaterfall");
+      const { ctx, W, H } = prepCanvas(cv);
+      const pad = { l: 54, r: 62, t: 30, b: 34 };
+      const { pw, ph } = drawPlotChrome(
+        ctx, W, H,
+        "Spectrum Waterfall (Time-Frequency Spectrogram)",
+        "Frequency (kHz)", "History (Frames)",
+        0, 24.0, WF_ROWS, 0, null, pad
+      );
+
+      if (waterfallHistory.length > 0) {
+        const rowH = ph / WF_ROWS;
+        const binW = pw / WF_BINS;
+        for (let r = 0; r < waterfallHistory.length; r++) {
+          const row = waterfallHistory[r];
+          const y = pad.t + r * rowH;
+          for (let b = 0; b < WF_BINS; b++) {
+            ctx.fillStyle = dbToColor(row[b]);
+            ctx.fillRect(pad.l + b * binW, y, Math.ceil(binW), Math.ceil(rowH));
+          }
+        }
+      }
+
+      // Colorbar legend on the right
+      const cbX = pad.l + pw + 12;
+      const cbW = 12;
+      for (let y = 0; y < ph; y += 2) {
+        const db = 5 - (y / ph) * 90;
+        ctx.fillStyle = dbToColor(db);
+        ctx.fillRect(cbX, pad.t + y, cbW, 2);
+      }
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(cbX, pad.t, cbW, ph);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("+5 dB", cbX + 16, pad.t + 8);
+      ctx.fillText("-40", cbX + 16, pad.t + ph * 0.5);
+      ctx.fillText("-85", cbX + 16, pad.t + ph);
+    }
+
+    function drawAllPlots() {
+      drawTimePlot();
+      drawFftPlot();
+      drawDemodPlot();
+      drawPhasorPlot();
+      drawWaterfallPlot();
+    }
+
+    // =========================================================
+    // HOVER READOUTS ON PLOTS
+    // =========================================================
+    function attachHover(canvasId, readoutId, formatter) {
+      const cv = $(canvasId);
+      const hr = $(readoutId);
+      cv.addEventListener("mousemove", (e) => {
+        const rect = cv.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const txt = formatter(x, y, rect.width, rect.height);
+        if (txt) {
+          hr.textContent = txt;
+          hr.style.opacity = "1";
+        } else {
+          hr.style.opacity = "0";
+        }
+      });
+      cv.addEventListener("mouseleave", () => {
+        hr.style.opacity = "0";
+      });
+    }
+
+    attachHover("cvTime", "hrTime", (x, y, W, H) => {
+      const pad = { l: 54, r: 16, t: 30, b: 34 };
+      if (x < pad.l || x > W - pad.r || y < pad.t || y > H - pad.b) return null;
+      const tMs = ((x - pad.l) / (W - pad.l - pad.r)) * state.timeZoomMs;
+      return `t = ${tMs.toFixed(2)} ms`;
+    });
+
+    attachHover("cvFft", "hrFft", (x, y, W, H) => {
+      const pad = { l: 54, r: 16, t: 30, b: 34 };
+      if (x < pad.l || x > W - pad.r || y < pad.t || y > H - pad.b) return null;
+      const fKhz = ((x - pad.l) / (W - pad.l - pad.r)) * 24.0;
+      const db = 10 - ((y - pad.t) / (H - pad.t - pad.b)) * 100;
+      return `f = ${fKhz.toFixed(2)} kHz | ${db.toFixed(1)} dB`;
+    });
+
+    attachHover("cvDemod", "hrDemod", (x, y, W, H) => {
+      const pad = { l: 54, r: 16, t: 30, b: 34 };
+      if (x < pad.l || x > W - pad.r || y < pad.t || y > H - pad.b) return null;
+      const tMs = ((x - pad.l) / (W - pad.l - pad.r)) * state.timeZoomMs;
+      return `t = ${tMs.toFixed(2)} ms`;
+    });
+
+    attachHover("cvWaterfall", "hrWaterfall", (x, y, W, H) => {
+      const pad = { l: 54, r: 62, t: 30, b: 34 };
+      if (x < pad.l || x > W - pad.r || y < pad.t || y > H - pad.b) return null;
+      const fKhz = ((x - pad.l) / (W - pad.l - pad.r)) * 24.0;
+      return `f = ${fKhz.toFixed(2)} kHz`;
+    });
+
+    // =========================================================
+    // REAL-TIME WEB AUDIO PLAYER (ORIGINAL & RECOVERED)
+    // =========================================================
+    let audioPhaseAcc = 0;
+
+    function initAudioEngine() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC({ sampleRate: FS });
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = state.volume * 0.35;
+        gainNode.connect(audioCtx.destination);
+
+        scriptNode = audioCtx.createScriptProcessor(2048, 0, 1);
+        scriptNode.onaudioprocess = (ev) => {
+          const out = ev.outputBuffer.getChannelData(0);
+          if (audioPlayMode === "none") {
+            out.fill(0);
+            return;
+          }
+
+          const len = out.length; // 2048
+          let block = null;
+
+          if (state.signalType === "audio" && uploadedAudioBuffer) {
+            block = generateMessageBlock(N, 0, audioCursor);
+            audioCursor = (audioCursor + len) % uploadedAudioBuffer.length;
+          } else {
+            block = generateMessageBlock(N, audioPhaseAcc);
+            audioPhaseAcc = (audioPhaseAcc + (state.fm * len) / FS) % 1;
+          }
+
+          if (audioPlayMode === "orig") {
+            // Take central slice to match recovered alignment
+            for (let i = 0; i < len; i++) {
+              out[i] = Math.max(-1, Math.min(1, block[GUARD + i] * 0.6));
+            }
+          } else {
+            const sim = runSimulation(block);
+            for (let i = 0; i < len; i++) {
+              out[i] = Math.max(-1, Math.min(1, sim.mRec[GUARD + i] * 0.6));
+            }
+          }
+        };
+        scriptNode.connect(gainNode);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function setAudioMode(mode) {
+      if (audioPlayMode === mode) {
+        audioPlayMode = "none";
+      } else {
+        initAudioEngine();
+        audioPlayMode = mode;
+      }
+      $("btnPlayOrig").classList.toggle("active-btn", audioPlayMode === "orig");
+      $("btnPlayRec").classList.toggle("active-btn", audioPlayMode === "rec");
+      $("audioStatus").textContent =
+        audioPlayMode === "orig" ? "Playing Original" :
+        audioPlayMode === "rec" ? "Playing Recovered" : "Idle";
+    }
+
+    $("btnPlayOrig").addEventListener("click", () => setAudioMode("orig"));
+    $("btnPlayRec").addEventListener("click", () => setAudioMode("rec"));
+    $("btnStopAudio").addEventListener("click", () => setAudioMode("none"));
+    $("inpVol").addEventListener("input", (e) => {
+      state.volume = Number(e.target.value) / 100;
+      $("valVol").textContent = `${e.target.value}%`;
+      if (gainNode) gainNode.gain.value = state.volume * 0.35;
+    });
+
+    // Audio file upload
+    $("audioUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        initAudioEngine();
+        const arr = await file.arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(arr);
+        // Downmix to mono & resample if needed
+        const ch0 = decoded.getChannelData(0);
+        if (decoded.sampleRate === FS) {
+          uploadedAudioBuffer = new Float32Array(ch0);
+        } else {
+          const ratio = decoded.sampleRate / FS;
+          const outLen = Math.floor(ch0.length / ratio);
+          uploadedAudioBuffer = new Float32Array(outLen);
+          for (let i = 0; i < outLen; i++) {
+            const src = i * ratio;
+            const i0 = Math.floor(src);
+            const frac = src - i0;
+            const s0 = ch0[i0] || 0;
+            const s1 = ch0[Math.min(i0 + 1, ch0.length - 1)] || 0;
+            uploadedAudioBuffer[i] = s0 + frac * (s1 - s0);
+          }
+        }
+        audioCursor = 0;
+        $("audioMeta").textContent = `Loaded: ${file.name} (${(uploadedAudioBuffer.length / FS).toFixed(1)}s)`;
+        selectSegment("signalTypeGroup", "audio");
+        state.signalType = "audio";
+        syncConditionalControls();
+        runSimulation();
+      } catch (err) {
+        $("audioMeta").textContent = "Error decoding audio file.";
+      }
+    });
+
+    // =========================================================
+    // VIDEO PREVIEW & SCANLINE RECONSTRUCTION (<= 30 SECONDS)
+    // =========================================================
+    function drawTestPatternFrame(t) {
+      const w = VID_W, h = VID_H;
+      const ctx = vidSampleCtx;
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(0, 0, w, h);
+
+      // Moving SMPTE-inspired bars
+      const barColors = ["#ffffff", "#e2e800", "#00e2e2", "#00d400", "#d400d4", "#e00000", "#0022ee"];
+      const bw = w / barColors.length;
+      for (let i = 0; i < barColors.length; i++) {
+        ctx.fillStyle = barColors[i];
+        ctx.fillRect(i * bw, 0, Math.ceil(bw), h * 0.58);
+      }
+
+      // Moving radar sweep & bouncing circle
+      const bx = w * 0.5 + Math.cos(t * 2.1) * (w * 0.34);
+      const by = h * 0.78 + Math.sin(t * 3.4) * (h * 0.12);
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText(`RF TEST ${t.toFixed(1)}s`, 4, h - 4);
+    }
+
+    function processVideoFrame() {
+      if (videoIsUploaded && hiddenVideo.readyState >= 2) {
+        if (hiddenVideo.currentTime >= 30.0) {
+          hiddenVideo.currentTime = 0;
+        }
+        vidSampleCtx.drawImage(hiddenVideo, 0, 0, VID_W, VID_H);
+        const dur = Math.min(30, hiddenVideo.duration || 30);
+        $("videoTimeText").textContent = `${hiddenVideo.currentTime.toFixed(1)}s / ${dur.toFixed(1)}s`;
+      } else {
+        drawTestPatternFrame(videoDemoTime);
+        $("videoTimeText").textContent = `${(videoDemoTime % 30).toFixed(1)}s / 30.0s`;
+      }
+
+      const imgData = vidSampleCtx.getImageData(0, 0, VID_W, VID_H);
+      const px = imgData.data;
+      const numPix = VID_W * VID_H; // 3072 pixels inside N=4096
+
+      // Render original preview
+      const origImg = ctxVidOrig.createImageData(VID_W, VID_H);
+      for (let i = 0; i < numPix; i++) {
+        const y = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+        origImg.data[i * 4] = y;
+        origImg.data[i * 4 + 1] = y;
+        origImg.data[i * 4 + 2] = y;
+        origImg.data[i * 4 + 3] = 255;
+        currentVideoFrameSig[GUARD + i] = (y / 127.5) - 1.0;
+      }
+      // Pad borders cleanly
+      for (let i = 0; i < GUARD; i++) currentVideoFrameSig[i] = currentVideoFrameSig[GUARD];
+      for (let i = GUARD + numPix; i < N; i++) currentVideoFrameSig[i] = currentVideoFrameSig[GUARD + numPix - 1];
+
+      // Draw crisp scaled original preview
+      const tempOrig = document.createElement("canvas");
+      tempOrig.width = VID_W; tempOrig.height = VID_H;
+      tempOrig.getContext("2d").putImageData(origImg, 0, 0);
+      ctxVidOrig.imageSmoothingEnabled = false;
+      ctxVidOrig.drawImage(tempOrig, 0, 0, cvVidOrig.width, cvVidOrig.height);
+
+      // Modulate -> Channel -> Demodulate the scanline signal!
+      const msgBlock = new Float64Array(N);
+      for (let i = 0; i < N; i++) msgBlock[i] = state.am * currentVideoFrameSig[i];
+      const sim = runSimulation(msgBlock);
+
+      // Reconstruct luminance pixels from recovered signal
+      const recImg = ctxVidRec.createImageData(VID_W, VID_H);
+      const scaleInv = 1 / Math.max(0.05, state.am);
+      for (let i = 0; i < numPix; i++) {
+        const vNorm = sim.mRec[GUARD + i] * scaleInv;
+        const y = Math.max(0, Math.min(255, Math.round((vNorm + 1.0) * 127.5)));
+        recImg.data[i * 4] = y;
+        recImg.data[i * 4 + 1] = y;
+        recImg.data[i * 4 + 2] = y;
+        recImg.data[i * 4 + 3] = 255;
+      }
+      tempOrig.getContext("2d").putImageData(recImg, 0, 0);
+      ctxVidRec.imageSmoothingEnabled = false;
+      ctxVidRec.drawImage(tempOrig, 0, 0, cvVidRec.width, cvVidRec.height);
+    }
+
+    let lastVideoTick = 0;
+    function videoLoop(ts) {
+      if (videoPlaying && ts - lastVideoTick > 55) { // ~18 fps real-time scanline modem
+        lastVideoTick = ts;
+        if (!videoIsUploaded) {
+          videoDemoTime = (videoDemoTime + 0.055) % 30.0;
+        }
+        processVideoFrame();
+      }
+      requestAnimationFrame(videoLoop);
+    }
+    requestAnimationFrame(videoLoop);
+
+    $("videoUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      hiddenVideo.src = url;
+      hiddenVideo.onloadedmetadata = () => {
+        videoIsUploaded = true;
+        const dur = hiddenVideo.duration;
+        if (dur > 30) {
+          $("videoMeta").textContent = `Loaded ${file.name} (${dur.toFixed(1)}s — capped at 30.0s)`;
+          $("videoMeta").style.color = "var(--accent-amber)";
+        } else {
+          $("videoMeta").textContent = `Loaded ${file.name} (${dur.toFixed(1)}s)`;
+          $("videoMeta").style.color = "var(--accent-green)";
+        }
+        $("videoSourceLabel").textContent = `Source: ${file.name}`;
+        selectSegment("signalTypeGroup", "video");
+        state.signalType = "video";
+        syncConditionalControls();
+        hiddenVideo.currentTime = 0;
+        hiddenVideo.play();
+        videoPlaying = true;
+        $("btnPlayVideo").classList.add("active-btn");
+      };
+    });
+
+    $("btnDemoVideo").addEventListener("click", () => {
+      videoIsUploaded = false;
+      hiddenVideo.pause();
+      $("videoSourceLabel").textContent = "Source: Built-in Test Pattern";
+      $("videoMeta").textContent = "Using built-in test video";
+      selectSegment("signalTypeGroup", "video");
+      state.signalType = "video";
+      syncConditionalControls();
+      videoPlaying = true;
+      $("btnPlayVideo").classList.add("active-btn");
+      processVideoFrame();
+    });
+
+    $("btnPlayVideo").addEventListener("click", () => {
+      videoPlaying = !videoPlaying;
+      $("btnPlayVideo").classList.toggle("active-btn", videoPlaying);
+      if (videoIsUploaded) {
+        if (videoPlaying) hiddenVideo.play();
+        else hiddenVideo.pause();
+      }
+      if (videoPlaying) processVideoFrame();
+    });
+
+    $("btnResetVideo").addEventListener("click", () => {
+      videoDemoTime = 0;
+      if (videoIsUploaded) hiddenVideo.currentTime = 0;
+      processVideoFrame();
+    });
+
+    // =========================================================
+    // UI WIRING & AUTOMATIC RE-SIMULATION
+    // =========================================================
+    function selectSegment(groupId, val) {
+      const btns = $(groupId).querySelectorAll(".seg-btn");
+      btns.forEach((b) => b.classList.toggle("active", b.dataset.val === val));
+    }
+
+    function wireSegment(groupId, stateKey, onAfter) {
+      $(groupId).addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        state[stateKey] = btn.dataset.val;
+        selectSegment(groupId, state[stateKey]);
+        if (onAfter) onAfter();
+        triggerUpdate();
+      });
+    }
+
+    function syncConditionalControls() {
+      const isSynth = ["sine", "triangle", "pulse"].includes(state.signalType);
+      $("synthControls").classList.toggle("hidden", !isSynth);
+      $("pulseDutyWrap").classList.toggle("hidden", state.signalType !== "pulse");
+
+      $("amParamWrap").classList.toggle("hidden", state.modMode !== "AM");
+      $("fmParamWrap").classList.toggle("hidden", state.modMode !== "FM");
+      $("ssbSidebandWrap").classList.toggle("hidden", state.modMode !== "SSB");
+
+      $("coherentSub").classList.toggle("hidden", !state.coherent || state.modMode === "FM");
+      $("linkBudgetSub").classList.toggle("hidden", !state.linkBudgetOn);
+    }
+
+    function updateControlLabels() {
+      $("valFm").textContent = `${state.fm} Hz`;
+      $("valDuty").textContent = `${state.duty}%`;
+      $("valAm").textContent = `${state.am.toFixed(2)} V`;
+      $("valFc").textContent = `${(state.fc / 1000).toFixed(1)} kHz`;
+      const mu = state.ka * state.am;
+      $("valKa").textContent = `${state.ka.toFixed(2)} (μ=${mu.toFixed(2)})`;
+      $("valKa").style.color = mu > 1.0 && !state.coherent ? "var(--accent-rose)" : "var(--accent)";
+      const beta = state.df / Math.max(1, state.fm);
+      $("valDf").textContent = `${state.df} Hz (β=${beta.toFixed(2)})`;
+      $("valPhaseErr").textContent = `${state.phaseErrDeg}°`;
+      $("valPathLoss").textContent = `${state.pathLossDb} dB`;
+
+      const gLin = Math.pow(10, -state.attenDb / 20);
+      $("valAtten").textContent = `${state.attenDb.toFixed(1)} dB (Gain = ${gLin.toFixed(3)})`;
+      $("inpGainLin").value = gLin.toFixed(3);
+      $("valSnr").textContent = `${state.snrDb.toFixed(1)} dB`;
+      $("timeZoomInfo").textContent = `Window: ${state.timeZoomMs.toFixed(1)} ms`;
+    }
+
+    function triggerUpdate() {
+      syncConditionalControls();
+      updateControlLabels();
+      if (state.signalType === "video") {
+        processVideoFrame();
+      } else {
+        runSimulation();
+      }
+    }
+
+    wireSegment("signalTypeGroup", "signalType", () => {
+      if (state.signalType === "video" && !videoPlaying) {
+        processVideoFrame();
+      }
+    });
+    wireSegment("modModeGroup", "modMode");
+    wireSegment("ssbSideGroup", "ssbSide");
+    wireSegment("transformGroup", "transformMode");
+
+    function bindRange(id, key, parser = Number) {
+      $(id).addEventListener("input", (e) => {
+        state[key] = parser(e.target.value);
+        triggerUpdate();
+      });
+    }
+
+    bindRange("inpFm", "fm");
+    bindRange("inpDuty", "duty");
+    bindRange("inpAm", "am");
+    bindRange("inpFc", "fc");
+    bindRange("inpKa", "ka");
+    bindRange("inpDf", "df");
+    bindRange("inpPhaseErr", "phaseErrDeg");
+    bindRange("inpAttenDb", "attenDb");
+    bindRange("inpSnr", "snrDb");
+    bindRange("inpTimeZoom", "timeZoomMs");
+    bindRange("inpPathLoss", "pathLossDb");
+    bindRange("inpPtx", "ptxDbm");
+    bindRange("inpGain", "antGainDbi");
+    bindRange("inpNF", "rxNfDb");
+
+    $("inpGainLin").addEventListener("input", (e) => {
+      const g = Math.max(0.015, Math.min(1.0, Number(e.target.value) || 0.015));
+      state.attenDb = -20 * Math.log10(g);
+      $("inpAttenDb").value = state.attenDb.toFixed(1);
+      triggerUpdate();
+    });
+
+    function bindCheck(id, key) {
+      $(id).addEventListener("change", (e) => {
+        state[key] = e.target.checked;
+        triggerUpdate();
+      });
+    }
+
+    bindCheck("chkCoherent", "coherent");
+    bindCheck("chkBessel", "besselOn");
+    bindCheck("chkSuperhet", "superhetOn");
+    bindCheck("chkPreDe", "preDeOn");
+    bindCheck("chkLinkBudget", "linkBudgetOn");
+    bindCheck("chkAwgn", "awgnOn");
+
+    $("btnClearWaterfall").addEventListener("click", () => {
+      waterfallHistory.length = 0;
+      drawWaterfallPlot();
+    });
+
+    // Help Modal
+    $("btnHelp").addEventListener("click", () => $("helpModal").classList.add("open"));
+    $("btnCloseHelp").addEventListener("click", () => $("helpModal").classList.remove("open"));
+    $("helpModal").addEventListener("click", (e) => {
+      if (e.target === $("helpModal")) $("helpModal").classList.remove("open");
+    });
+
+    // Reset All
+    $("btnReset").addEventListener("click", () => {
+      Object.assign(state, defaultState);
+      setAudioMode("none");
+      videoPlaying = false;
+      videoIsUploaded = false;
+      videoDemoTime = 0;
+      $("btnPlayVideo").classList.remove("active-btn");
+      waterfallHistory.length = 0;
+
+      // Sync UI inputs back to defaults
+      selectSegment("signalTypeGroup", state.signalType);
+      selectSegment("modModeGroup", state.modMode);
+      selectSegment("ssbSideGroup", state.ssbSide);
+      selectSegment("transformGroup", state.transformMode);
+
+      $("inpFm").value = state.fm;
+      $("inpDuty").value = state.duty;
+      $("inpAm").value = state.am;
+      $("inpFc").value = state.fc;
+      $("inpKa").value = state.ka;
+      $("inpDf").value = state.df;
+      $("inpPhaseErr").value = state.phaseErrDeg;
+      $("inpAttenDb").value = state.attenDb;
+      $("inpSnr").value = state.snrDb;
+      $("inpTimeZoom").value = state.timeZoomMs;
+      $("inpPtx").value = state.ptxDbm;
+      $("inpGain").value = state.antGainDbi;
+      $("inpNF").value = state.rxNfDb;
+      $("inpPathLoss").value = state.pathLossDb;
+      $("inpVol").value = state.volume * 100;
+      $("valVol").textContent = `${Math.round(state.volume * 100)}%`;
+
+      $("chkCoherent").checked = state.coherent;
+      $("chkBessel").checked = state.besselOn;
+      $("chkSuperhet").checked = state.superhetOn;
+      $("chkPreDe").checked = state.preDeOn;
+      $("chkLinkBudget").checked = state.linkBudgetOn;
+      $("chkAwgn").checked = state.awgnOn;
+
+      triggerUpdate();
+      drawTestPatternFrame(0);
+      processVideoFrame();
+    });
+
+    window.addEventListener("resize", () => {
+      drawAllPlots();
+    });
+
+    // Initial Boot
+    triggerUpdate();
+    // Seed a few initial waterfall frames & initial video preview frame
+    for (let i = 0; i < 6; i++) runSimulation();
+    drawTestPatternFrame(0);
+    // Draw initial video canvases without changing signalType away from sine
+    vidSampleCtx.drawImage(vidSampleCanvas, 0, 0);
+    ctxVidOrig.imageSmoothingEnabled = false;
+    ctxVidOrig.drawImage(vidSampleCanvas, 0, 0, cvVidOrig.width, cvVidOrig.height);
+    ctxVidRec.imageSmoothingEnabled = false;
+    ctxVidRec.drawImage(vidSampleCanvas, 0, 0, cvVidRec.width, cvVidRec.height);
+  })();
+  </script>
+</body>
+</html>

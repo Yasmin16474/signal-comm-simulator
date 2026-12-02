@@ -2677,13 +2677,16 @@
       }
     }
 
-    function rotorLoop(ts) {
+   function rotorLoop(ts) {
       if (!document.hidden) {
         if (lastRotorTs === 0) lastRotorTs = ts;
         const dt = Math.min(0.08, (ts - lastRotorTs) / 1000);
         lastRotorTs = ts;
-        // ~0.5 Hz rotation regardless of real fm
-        rotorAngle = (rotorAngle + 2 * Math.PI * 0.5 * dt) % (2 * Math.PI * 100);
+
+        const fmSafe = Math.max(1, Number(state.fm) || 1);
+        const visualHz = Math.min(4.0, Math.max(0.25, 0.4 + 0.8 * Math.log10(fmSafe)));
+
+        rotorAngle = (rotorAngle + 2 * Math.PI * visualHz * dt) % (2 * Math.PI * 100);
         drawRotorPlot(rotorAngle);
       } else {
         lastRotorTs = ts;

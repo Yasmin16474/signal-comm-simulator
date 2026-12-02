@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analog Communication & Signal Transform Simulator</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-input: #0f172a;
+      --border: #26334d;
+      --border-bright: #3b4f75;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --radius: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: #0d1526;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #f8fafc;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #1e293b;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
+    }
+
+    button.danger {
+      border-color: #be123c;
+      color: #fda4af;
+      background: rgba(190, 18, 60, 0.14);
+    }
+
+    button.danger:hover {
+      background: rgba(190, 18, 60, 0.28);
+    }
+
+    button.active-btn {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px 20px 28px;
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1140px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Controls Column */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #f1f5f9;
+    }
+
+    .section-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .control-group {
+      margin-bottom: 11px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .control-val {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Segmented button groups */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .seg-btn.active {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .inline-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .inline-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-bottom: 7px;
+    }
+
+    .toggle-row label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-sub {
+      padding: 8px 10px;
+      margin: -3px 0 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #334155;
+      transition: 0.2s;
+      border-radius: 20px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #f8fafc;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider {
+      background-color: #0284c7;
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+
+    /* File Upload Box */
+    .file-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-bright);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+    }
+
+    .file-box input[type="file"] {
+      width: 100%;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .file-meta {
+      font-size: 11px;
+      color: var(--accent-green);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Right Displays Column */
+    .displays-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Live Readout Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Plots Grid */
+    .plots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .plots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plot-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .plot-card.wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 900px) {
+      .plot-card.wide {
+        grid-column: span 1;
+      }
+    }
+
+    .plot-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .plot-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      background: #090e1a;
+      border: 1px solid #1e293b;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .canvas-wrap.tall {
+      height: 290px;
+    }
+
+    .canvas-wrap.square-ish {
+      height: 260px;
+    }
+
+    canvas.plot-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hover-readout {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border-bright);
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--accent);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    /* Audio & Video Transceiver Panel */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1000px) {
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .media-subcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .media-subcard h4 {
+      font-size: 12.5px;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .audio-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .video-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .video-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .video-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .video-box canvas {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    /* Bessel / Link Readout Strip */
+    .info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .info-strip b {
+      color: var(--accent-amber);
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal h2 {
+      font-size: 17px;
+      color: #f8fafc;
+    }
+
+    .modal h3 {
+      font-size: 13.5px;
+      color: var(--accent);
+      margin: 14px 0 6px;
+    }
+
+    .modal p, .modal li {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+
+    .modal ul {
+      padding-left: 18px;
+    }
+
+    .formula {
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent-2);
+      padding: 6px 10px;
+      margin: 6px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      border-radius: 0 6px 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">RF</div>
+      <div>
+        <h1>Analog Communication &amp; Signal Transform Lab</h1>
+        <p>Real-Time Modulation, Fourier/Hilbert Analysis, Superheterodyne IF, AWGN Channel &amp; A/V Reconstruction</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="pill" id="statusBadge">AM • Sinusoidal • fs = 48 kHz</span>
+      <button id="btnHelp">Help &amp; Theory</button>
+      <button id="btnReset" class="danger">Reset All</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT CONTROLS: SECTIONS 1, 2, 3 -->
+    <aside class="controls-column">
+
+      <!-- SECTION 1: INPUT -->
+      <section class="section-card" id="secInput">
+        <div class="section-header">
+          <div class="section-title"><span class="section-num">1</span> Input Signal &amp; Media</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Signal Source</span></div>
+          <div class="seg-group" id="signalTypeGroup">
+            <button class="seg-btn active" data-val="sine">Sinusoidal</button>
+            <button class="seg-btn" data-val="triangle">Triangular</button>
+            <button class="seg-btn" data-val="pulse">Pulse</button>
+            <button class="seg-btn" data-val="audio">Audio File</button>
+            <button class="seg-btn" data-val="video">Video Clip</button>
+          </div>
+        </div>
+
+        <div id="synthControls">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Message Frequency (f<sub>m</sub>)</span>
+              <span class="control-val" id="valFm">250 Hz</span>
+            </div>
+            <input type="range" id="inpFm" min="50" max="2000" step="10" value="250" />
+          </div>
+
+          <div class="control-group" id="pulseDutyWrap" class="hidden">
+            <div class="control-label">
+              <span>Pulse Duty Cycle</span>
+              <span class="control-val" id="valDuty">35%</span>
+            </div>
+            <input type="range" id="inpDuty" min="10" max="90" step="5" value="35" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Message Amplitude (A<sub>m</sub>)</span>
+            <span class="control-val" id="valAm">1.00 V</span>
+          </div>
+          <input type="range" id="inpAm" min="0.1" max="2.0" step="0.05" value="1.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Carrier Frequency (f<sub>c</sub>)</span>
+            <span class="control-val" id="valFc">6.0 kHz</span>
+          </div>
+          <input type="range" id="inpFc" min="2000" max="18000" step="200" value="6000" />
+        </div>
+
+        <div class="control-group" id="amParamWrap">
+          <div class="control-label">
+            <span>AM Sensitivity (k<sub>a</sub>) &nbsp;|&nbsp; &mu; = k<sub>a</sub>A<sub>m</sub></span>
+            <span class="control-val" id="valKa">0.80 (&mu;=0.80)</span>
+          </div>
+          <input type="range" id="inpKa" min="0.1" max="1.5" step="0.05" value="0.8" />
+        </div>
+
+        <div class="control-group hidden" id="fmParamWrap">
+          <div class="control-label">
+            <span>FM Peak Deviation (&Delta;f) &nbsp;|&nbsp; &beta; = &Delta;f/f<sub>m</sub></span>
+            <span class="control-val" id="valDf">1000 Hz (&beta;=4.00)</span>
+          </div>
+          <input type="range" id="inpDf" min="100" max="4000" step="50" value="1000" />
+        </div>
+
+        <!-- Audio File Upload -->
+        <div class="file-box">
+          <div class="control-label" style="margin-bottom:2px;">
+            <span>Audio File Upload (WAV / MP3 / OGG)</span>
+          </div>
+          <input type="file" id="audioUpload" accept="audio/*" />
+          <div class="file-meta" id="audioMeta">No file loaded (synth audio ready in Player)</div>
+        </div>
+
+        <!-- Video File Upload -->
+        <div class="file-box">
+          <div class="control-label" style="margin-bottom:2px;">
+            <span>Video Clip Upload (&le; 30 sec)</span>
+          </div>
+          <input type="file" id="videoUpload" accept="video/*" />
+          <div style="display:flex; gap:6px; margin-top:6px; align-items:center;">
+            <button id="btnDemoVideo" style="padding:4px 8px; font-size:11px;">Use Built-in Test Video</button>
+            <span class="file-meta" id="videoMeta" style="margin-top:0;">Ready (built-in pattern available)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SYSTEM -->
+      <section class="section-card" id="secSystem">
+        <div class="section-header">
+          <div class="section-title"><span class="section-num">2</span> Modulation, Transf

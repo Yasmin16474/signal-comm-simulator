@@ -144,6 +144,7 @@
       background: rgba(52, 211, 153, 0.18);
       border-color: var(--accent-green);
       color: var(--accent-green);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
     }
 
     /* Main Layout */
@@ -686,6 +687,13 @@
       color: #e2e8f0;
       border-radius: 0 6px 6px 0;
     }
+
+    /* Theory vs Simulation Table */
+    table.tc{width:100%;border-collapse:collapse;font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+    table.tc th{color:var(--text-dim);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1px solid var(--border)}
+    table.tc td{padding:6px;border-bottom:1px solid #1a253a}
+    .tc-ok{color:var(--accent-green);font-weight:800}.tc-bad{color:var(--accent-rose);font-weight:800}
+    .tc-note{color:var(--text-muted);font-size:11.5px;padding:8px 2px}
   </style>
 </head>
 <body>
@@ -699,6 +707,7 @@
     </div>
     <div class="topbar-actions">
       <span class="pill" id="statusBadge">AM • Sinusoidal • fs = 48 kHz</span>
+      <button id="btnLiveAnim">Live Animation</button>
       <button id="btnHelp">Help &amp; Theory</button>
       <button id="btnReset" class="danger">Reset All</button>
     </div>
@@ -734,7 +743,7 @@
             <input type="range" id="inpFm" min="50" max="2000" step="10" value="250" />
           </div>
 
-          <div class="control-group" id="pulseDutyWrap" class="hidden">
+          <div class="control-group hidden" id="pulseDutyWrap">
             <div class="control-label">
               <span>Pulse Duty Cycle</span>
               <span class="control-val" id="valDuty">35%</span>
@@ -1011,6 +1020,37 @@
           </div>
         </div>
 
+        <!-- 4b. Trapezoid Pattern -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint" id="trapInfo">Trapezoid pattern</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvTrap" class="plot-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 4c. Theory vs Simulation Check -->
+        <div class="plot-card">
+          <div class="plot-toolbar">
+            <span class="plot-hint" style="color:#f1f5f9; font-weight:700;">Theory vs Simulation Check</span>
+            <span class="plot-hint" id="tcScore">0/0 match theory</span>
+          </div>
+          <div id="theoryBody"></div>
+        </div>
+
+        <!-- 4d. Rotating Phasor Animation (Textbook View) -->
+        <div class="plot-card wide">
+          <div class="plot-toolbar">
+            <span class="plot-hint" style="color:#f1f5f9; font-weight:700;">Rotating Phasor Animation (Textbook View)</span>
+            <span class="plot-hint" id="rotorStats">Display speed: 0.5 Hz</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="cvRotor" class="plot-canvas"></canvas>
+          </div>
+          <div class="tc-note" id="rotorCaption" style="padding:6px 2px 0;"></div>
+        </div>
+
         <!-- 5. Spectrum Waterfall -->
         <div class="plot-card wide">
           <div class="plot-toolbar">
@@ -1096,7 +1136,7 @@
       <ul>
         <li><strong>Input (Section 1):</strong> Choose a synthetic waveform (Sinusoidal, Triangular, Pulse) or upload an Audio / Video file (up to 30 seconds). Adjust <em>f<sub>m</sub></em>, <em>A<sub>m</sub></em>, carrier <em>f<sub>c</sub></em>, and modulation index/deviation.</li>
         <li><strong>System (Section 2):</strong> Switch between AM, DSB-SC, SSB, and FM. Toggle Fourier vs. Hilbert Transform views, Coherent vs. Envelope detection, FM Bessel sidebands, Superheterodyne IF, Pre/De-emphasis, and Link Budget mode.</li>
-        <li><strong>Channel (Section 3):</strong> Dial in Attenuation (dB or linear gain) and AWGN SNR (dB). All 5 plots, live KPI readouts, audio output, and video reconstruction update automatically.</li>
+        <li><strong>Channel (Section 3):</strong> Dial in Attenuation (dB or linear gain) and AWGN SNR (dB). All plots, live KPI readouts, audio output, and video reconstruction update automatically. Use <strong>Live Animation</strong> in the top bar to watch synthetic waveforms scroll continuously.</li>
       </ul>
 
       <h3>2. Analog Modulation Theory Checks</h3>
@@ -1325,10 +1365,12 @@
       awgnOn: true,
       snrDb: 22.0,
       timeZoomMs: 12,
-      volume: 0.5
+      volume: 0.5,
+      animPhase: 0
     };
 
     const state = { ...defaultState };
+    let liveAnimOn = false;
 
     // Media buffers
     let uploadedAudioBuffer = null; // Float32Array @ 48kHz
@@ -1426,7 +1468,7 @@
     }
 
     function runSimulation(messageIn = null) {
-      const mOrig = messageIn || generateMessageBlock(N);
+      const mOrig = messageIn || generateMessageBlock(N, state.animPhase);
 
       // 1. Optional Pre-emphasis
       const mTx = state.preDeOn ? applyEmphasis(mOrig, false) : mOrig;
@@ -1462,9 +1504,10 @@
       } else if (state.modMode === "FM") {
         let phase = 0;
         const kPhase = (2 * Math.PI * state.df) / FS;
+        const invAm = 1 / Math.max(0.05, state.am);
         for (let i = 0; i < N; i++) {
           const t = i / FS;
-          phase += kPhase * mTx[i];
+          phase += kPhase * mTx[i] * invAm;
           sTx[i] = Ac * Math.cos(2 * Math.PI * fc * t + phase);
         }
       }
@@ -1499,7 +1542,6 @@
       // 5. AWGN scaled to produce target pre-detection SNR inside receiver bandwidth bRx
       const rawNoise = new Float64Array(N);
       if (state.awgnOn) {
-        // Noise variance per sample across [0, FS/2]: after BPF of width bRx, variance scales by bRx / (FS/2)
         const snrLin = Math.pow(10, targetSnrDb / 10);
         const pNoiseInBand = pSig / Math.max(snrLin, 1e-6);
         const totalNoiseVar = pNoiseInBand * ((FS / 2) / bRx);
@@ -1526,7 +1568,6 @@
       let ifCombined = null;
 
       if (state.superhetOn) {
-        // High-side injection for fc <= 8.5 kHz, low-side above 8.5 kHz to avoid aliasing
         const fLo = fc <= 8500 ? fc + IF_FREQ : fc - IF_FREQ;
         const mixedSig = new Float64Array(N);
         const mixedNoise = new Float64Array(N);
@@ -1567,7 +1608,6 @@
       for (let i = 0; i < N; i++) {
         const ang = 2 * Math.PI * fDetect * (i / FS);
         const c = Math.cos(ang), s = Math.sin(ang);
-        // Multiply z(t) by exp(-j 2 pi f_detect t)
         phasorI[i] = rxAnalytic.re[i] * c + rxAnalytic.im[i] * s;
         phasorQ[i] = rxAnalytic.im[i] * c - rxAnalytic.re[i] * s;
       }
@@ -1587,14 +1627,12 @@
             demodRaw[i] = rxPreDet[i] * lo;
           }
           demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
-          // Remove DC carrier term & normalize by ka * gainLin
           let mean = 0;
           for (let i = GUARD; i < N - GUARD; i++) mean += demodRaw[i];
           mean /= (N - 2 * GUARD);
           const scale = Math.max(1e-4, state.ka * gainLin);
           for (let i = 0; i < N; i++) demodRaw[i] = (demodRaw[i] - mean) / scale;
         } else {
-          // Envelope detector: |z(t)|
           for (let i = 0; i < N; i++) {
             demodRaw[i] = Math.hypot(rxAnalytic.re[i], rxAnalytic.im[i]);
           }
@@ -1613,7 +1651,6 @@
           }
           demodRaw = fftBandpass(demodRaw, 0, fmCutoff);
         } else {
-          // Non-coherent envelope of DSB/SSB causes severe full-wave rectification distortion
           for (let i = 0; i < N; i++) {
             demodRaw[i] = Math.hypot(rxAnalytic.re[i], rxAnalytic.im[i]) / Math.max(1e-4, gainLin);
           }
@@ -1621,7 +1658,7 @@
         }
       } else if (state.modMode === "FM") {
         // Quadrature FM discriminator on downconverted complex baseband b[n] = phasorI + j*phasorQ
-        const norm = FS / (2 * Math.PI * state.df);
+        const norm = (FS * Math.max(0.05, state.am)) / (2 * Math.PI * state.df);
         for (let i = 1; i < N; i++) {
           const reProd = phasorI[i] * phasorI[i - 1] + phasorQ[i] * phasorQ[i - 1];
           const imProd = phasorQ[i] * phasorI[i - 1] - phasorI[i] * phasorQ[i - 1];
@@ -1634,7 +1671,7 @@
       // 9. Optional De-emphasis
       const mRec = state.preDeOn ? applyEmphasis(demodRaw, true) : demodRaw;
 
-      // 10. Post-Detection SNR (projection of mRec onto mOrig over central window)
+      // 10. Post-Detection SNR
       let dot = 0, normM = 0, normRec = 0;
       for (let i = GUARD; i < N - GUARD; i++) {
         dot += mRec[i] * mOrig[i];
@@ -1651,7 +1688,6 @@
           sigPow += sComp * sComp;
           errPow += eComp * eComp;
         }
-        // Penalize severe phase-null attenuation in DSB/AM coherent error
         if (Math.abs(alpha) < 0.08 && (state.modMode === "DSB" || state.modMode === "AM") && state.coherent) {
           snrPostDb = -20;
         } else {
@@ -1719,7 +1755,7 @@
       for (let k = 0; k < N / 2; k++) {
         let m = Math.hypot(re[k], im[k]) * norm;
         if (k === 0) m *= 0.5;
-        if (analyticOnlyPos) m *= 1.0; // one-sided analytic representation
+        if (analyticOnlyPos) m *= 1.0;
         magDb[k] = 20 * Math.log10(Math.max(m, 1e-6));
       }
       return magDb;
@@ -1753,11 +1789,9 @@
       $("kpiSnrGain").textContent = `Processing Gain: ${procGain >= 0 ? "+" : ""}${procGain.toFixed(1)} dB`;
       $("kpiSnrGain").style.color = procGain >= 0 ? "var(--accent-green)" : "var(--accent-rose)";
 
-      // Status pill
       const srcLabel = state.signalType.charAt(0).toUpperCase() + state.signalType.slice(1);
       $("statusBadge").textContent = `${state.modMode} • ${srcLabel} • fs = 48 kHz`;
 
-      // Detector tag
       if (state.modMode === "FM") {
         $("demodMethodTag").textContent = "Detector: Quadrature Discriminator";
       } else if (state.coherent) {
@@ -1766,7 +1800,6 @@
         $("demodMethodTag").textContent = "Detector: Non-Coherent Envelope";
       }
 
-      // Bessel readout strip
       const besselStrip = $("besselStrip");
       if (state.besselOn && state.modMode === "FM" && s.bessel) {
         besselStrip.classList.remove("hidden");
@@ -1783,7 +1816,6 @@
         besselStrip.classList.add("hidden");
       }
 
-      // Link Budget strip
       const linkStrip = $("linkStrip");
       if (state.linkBudgetOn && s.linkInfo) {
         linkStrip.classList.remove("hidden");
@@ -1823,7 +1855,6 @@
       ctx.fillStyle = "#090e1a";
       ctx.fillRect(0, 0, W, H);
 
-      // Grid lines (5x4)
       ctx.strokeStyle = "#1a253a";
       ctx.lineWidth = 1;
       ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -1854,7 +1885,6 @@
         ctx.fillText(txt, pad.l - 6, y + 3.5);
       }
 
-      // Zero axis highlight if inside range
       if (yMin < 0 && yMax > 0) {
         const y0 = pad.t + (yMax / (yMax - yMin)) * ph;
         ctx.strokeStyle = "#2d3f5e";
@@ -1864,17 +1894,14 @@
         ctx.stroke();
       }
 
-      // Frame border
       ctx.strokeStyle = "#2c3d59";
       ctx.strokeRect(pad.l, pad.t, pw, ph);
 
-      // Title
       ctx.fillStyle = "#f1f5f9";
       ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(title, pad.l, 18);
 
-      // Axis labels
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "11px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       ctx.textAlign = "center";
@@ -1887,7 +1914,6 @@
       ctx.fillText(yLabel, 0, 0);
       ctx.restore();
 
-      // Legend
       if (legendItems && legendItems.length) {
         let lx = W - pad.r - 4;
         ctx.font = "10.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
@@ -2010,7 +2036,6 @@
         drawTrace(ctx, pad, pw, ph, lastSim.specIfDb, 0, bins, yMin, yMax, "#a78bfa", 1.5, true);
       }
 
-      // Overlay FM Bessel theoretical sideband stems
       if (state.besselOn && state.modMode === "FM" && lastSim.bessel) {
         ctx.save();
         ctx.beginPath();
@@ -2121,7 +2146,6 @@
         -lim, lim, -lim, lim, legend
       );
 
-      // Keep aspect-ratio square inside plot area
       const cx = pad.l + pw / 2;
       const cy = pad.t + ph / 2;
       const radPx = Math.min(pw, ph) * 0.44;
@@ -2132,7 +2156,6 @@
       ctx.rect(pad.l, pad.t, pw, ph);
       ctx.clip();
 
-      // Nominal unattenuated/attenuated carrier reference circle
       ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -2140,7 +2163,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Trajectory
       ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -2152,7 +2174,6 @@
       }
       ctx.stroke();
 
-      // Instantaneous phasor arrow (mid-buffer)
       const k = start + Math.floor(count * 0.65);
       const ax = cx + I[k] * scale;
       const ay = cy - Q[k] * scale;
@@ -2175,7 +2196,6 @@
     // PLOT 5: SPECTRUM WATERFALL (SPECTROGRAM)
     // =========================================================
     function dbToColor(db) {
-      // Map [-85, 5] dB -> deep navy -> cyan -> emerald -> amber -> white
       const t = Math.max(0, Math.min(1, (db + 85) / 90));
       let r, g, b;
       if (t < 0.25) {
@@ -2218,7 +2238,6 @@
         }
       }
 
-      // Colorbar legend on the right
       const cbX = pad.l + pw + 12;
       const cbW = 12;
       for (let y = 0; y < ph; y += 2) {
@@ -2236,13 +2255,478 @@
       ctx.fillText("-85", cbX + 16, pad.t + ph);
     }
 
-    function drawAllPlots() {
-      drawTimePlot();
-      drawFftPlot();
-      drawDemodPlot();
-      drawPhasorPlot();
-      drawWaterfallPlot();
+    // =========================================================
+    // PART A: TRAPEZOID PLOT & THEORY VS SIMULATION CHECK
+    // =========================================================
+    function toneAmp(sig, f) {
+      let re = 0, im = 0, ws = 0;
+      for (let i = 0; i < N; i++) {
+        const w = hannWin[i], a = 2 * Math.PI * f * i / FS;
+        re += sig[i] * w * Math.cos(a); im -= sig[i] * w * Math.sin(a); ws += w;
+      }
+      return 2 * Math.hypot(re, im) / ws;
     }
+
+    function drawTrapezoidPlot() {
+      if (!lastSim) return;
+      const { ctx, W, H } = prepCanvas($("cvTrap"));
+      const m = lastSim.mOrig, y = lastSim.sTx;
+      let ys = 0.5;
+      for (let i = GUARD; i < N - GUARD; i++) ys = Math.max(ys, Math.abs(y[i]));
+      ys = Math.ceil(ys * 1.15 * 4) / 4;
+      const xs = Math.max(0.5, Math.ceil(state.am * 1.2 * 4) / 4);
+      const { pad, pw, ph } = drawPlotChrome(ctx, W, H, "Trapezoid Pattern (X = m(t), Y = s(t))",
+        "m(t) (V)", "s(t) (V)", -xs, xs, -ys, ys, null);
+      ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+      ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = GUARD; i < GUARD + 2400; i++) {
+        const px = pad.l + ((m[i] + xs) / (2 * xs)) * pw;
+        const py = pad.t + ((ys - y[i]) / (2 * ys)) * ph;
+        if (i === GUARD) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.restore();
+      let info = { AM: "Trapezoid → AM", DSB: "Bow-tie → DSB-SC (envelope crosses zero)",
+                   SSB: "Ellipse-like → SSB", FM: "Rectangle → constant envelope (FM)" }[state.modMode];
+      if (state.modMode === "AM") {
+        let mx = -1e9, mn = 1e9;
+        for (let i = GUARD; i < N - GUARD; i++) { mx = Math.max(mx, m[i]); mn = Math.min(mn, m[i]); }
+        let A = 0, B = 0;
+        for (let i = GUARD; i < N - GUARD; i++) {
+          if (m[i] >= 0.97 * mx) A = Math.max(A, Math.abs(y[i]));
+          if (m[i] <= 0.97 * mn) B = Math.max(B, Math.abs(y[i]));
+        }
+        if (A + B > 0) info = `μ from trapezoid = (A−B)/(A+B) = ${((A - B) / (A + B)).toFixed(2)}`;
+      }
+      $("trapInfo").textContent = info;
+    }
+
+    function drawTheoryCheck() {
+      if (!lastSim) return;
+      const box = $("theoryBody");
+      if (state.signalType !== "sine") {
+        box.innerHTML = '<div class="tc-note">Switch the source to <b>Sinusoidal</b>: these checks use single-tone theory.</div>';
+        $("tcScore").textContent = "n/a"; return;
+      }
+      const x = lastSim.sTx, fc = state.fc, fm = state.fm;
+      const a0 = toneAmp(x, fc), aU = toneAmp(x, fc + fm), aL = toneAmp(x, fc - fm);
+      const rows = [];
+      const f3 = v => v.toFixed(3), fdb = v => v.toFixed(1) + " dB";
+      const near = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(Math.abs(b), 0.02);
+      const add = (name, th, me, ok, fmt) => rows.push({ name, th: fmt(th), me: fmt(me), ok });
+      if (state.modMode === "AM") {
+        const mu = state.ka * state.am, muM = (aU + aL) / a0;
+        add("Mod. index μ = k_a·A_m", mu, muM, near(muM, mu, 0.05), f3);
+        const eta = mu * mu / (2 + mu * mu), etaM = (aU * aU + aL * aL) / (a0 * a0 + aU * aU + aL * aL);
+        add("Efficiency η = μ²/(2+μ²)", eta, etaM, near(etaM, eta, 0.05), f3);
+      } else if (state.modMode === "DSB") {
+        add("Sideband amplitude A_m/2", state.am / 2, (aU + aL) / 2, near((aU + aL) / 2, state.am / 2, 0.05), f3);
+        const sup = 20 * Math.log10((a0 + 1e-9) / aU);
+        add("Carrier suppression", -60, sup, sup < -30, fdb);
+      } else if (state.modMode === "SSB") {
+        const wanted = state.ssbSide === "USB" ? aU : aL, unw = state.ssbSide === "USB" ? aL : aU;
+        add("Wanted sideband = A_m", state.am, wanted, near(wanted, state.am, 0.05), f3);
+        const sup = 20 * Math.log10((unw + 1e-9) / wanted);
+        add("Unwanted-sideband suppression", -40, sup, sup < -15, fdb);
+      } else {
+        const beta = state.df / fm, J = computeBesselSeries(beta, 3);
+        add(`|J₀(β)| carrier, β=${beta.toFixed(2)}`, Math.abs(J[0]), a0, Math.abs(a0 - Math.abs(J[0])) < 0.03, f3);
+        add("|J₁(β)| 1st sideband", Math.abs(J[1]), (aU + aL) / 2, Math.abs((aU + aL) / 2 - Math.abs(J[1])) < 0.03, f3);
+      }
+      const ok = rows.filter(r => r.ok).length;
+      $("tcScore").textContent = `${ok}/${rows.length} match theory`;
+      box.innerHTML = '<table class="tc"><tr><th>Quantity</th><th>Theory</th><th>Simulated</th><th></th></tr>' +
+        rows.map(r => `<tr><td>${r.name}</td><td>${r.th}</td><td>${r.me}</td><td class="${r.ok ? "tc-ok" : "tc-bad"}">${r.ok ? "✓" : "✗"}</td></tr>`).join("") +
+        '</table>' + (state.preDeOn ? '<div class="tc-note">Pre-emphasis is ON, so the message is no longer flat and the theory values shift.</div>' : "");
+    }
+
+    function drawAllPlots() {
+      drawTimePlot(); drawFftPlot(); drawDemodPlot(); drawPhasorPlot();
+      drawTrapezoidPlot(); drawTheoryCheck(); drawWaterfallPlot();
+    }
+
+    // =========================================================
+    // PART C2: ROTATING PHASOR ANIMATION (TEXTBOOK VIEW)
+    // =========================================================
+    let rotorAngle = 0;
+    let lastRotorTs = 0;
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2, label = "", labelSide = 1) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 1.5) return;
+
+      const ang = Math.atan2(dy, dx);
+      const headLen = Math.min(10, Math.max(5, len * 0.25));
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - Math.cos(ang) * headLen * 0.7, y2 - Math.sin(ang) * headLen * 0.7);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(ang - Math.PI / 6), y2 - headLen * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const mx = (x1 + x2) * 0.5;
+        const my = (y1 + y2) * 0.5;
+        const nx = -Math.sin(ang) * 11 * labelSide;
+        const ny = Math.cos(ang) * 11 * labelSide;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, mx + nx, my + ny);
+      }
+      ctx.restore();
+    }
+
+    function drawRotorPlot(theta) {
+      const cv = $("cvRotor");
+      if (!cv) return;
+      const { ctx, W, H } = prepCanvas(cv);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090e1a";
+      ctx.fillRect(0, 0, W, H);
+
+      const COLOR_CARRIER = "#fbbf24";
+      const COLOR_USB = "#38bdf8";
+      const COLOR_LSB = "#a78bfa";
+      const COLOR_RES = "#34d399";
+
+      // Left zone: Phasor Plane, Right zone: Live Envelope / Projection Trace
+      const splitX = Math.round(W * 0.54);
+      const padL = 20, padT = 26, padB = 18;
+      const planeW = splitX - padL - 10;
+      const planeH = H - padT - padB;
+      const cx = padL + planeW * 0.48;
+      const cy = padT + planeH * 0.52;
+
+      // Right trace box
+      const waveX = splitX + 42;
+      const waveW = W - waveX - 18;
+      const waveY = padT + 10;
+      const waveH = H - waveY - padB - 10;
+
+      // Divider & axes for Phasor Plane
+      ctx.strokeStyle = "#1a253a";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, cy); ctx.lineTo(splitX - 10, cy);
+      ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("Re", splitX - 12, cy - 5);
+      ctx.textAlign = "left";
+      ctx.fillText("Im", cx + 6, padT + 10);
+
+      // Compute phasors & scale according to mode
+      const mu = state.ka * state.am;
+      const beta = state.df / Math.max(1, state.fm);
+      const mode = state.modMode;
+
+      let maxRange = 1.25;
+      if (mode === "AM") maxRange = Math.max(1.25, 1 + mu + 0.15);
+      else if (mode === "DSB") maxRange = Math.max(0.8, state.am * 1.2);
+      else if (mode === "SSB") maxRange = Math.max(0.8, state.am * 1.2);
+      else if (mode === "FM") maxRange = 1.35;
+
+      const scale = Math.min(planeW, planeH) * 0.42 / maxRange;
+      const toPx = (re, im) => [cx + re * scale, cy - im * scale];
+
+      let resRe = 0, resIm = 0;
+      let waveTitle = "";
+      let waveMin = -maxRange, waveMax = maxRange;
+      let caption = "";
+
+      // Helper for dashed reference circle
+      const drawCircleGuide = (r) => {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * scale, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      if (mode === "AM") {
+        // Carrier along real axis (1, 0), USB = (mu/2)e^(+jθ), LSB = (mu/2)e^(-jθ) tip-to-tail
+        const cRe = 1, cIm = 0;
+        const sbAmp = mu / 2;
+        const uRe = sbAmp * Math.cos(theta), uIm = sbAmp * Math.sin(theta);
+        const lRe = sbAmp * Math.cos(-theta), lIm = sbAmp * Math.sin(-theta);
+
+        resRe = cRe + uRe + lRe; // 1 + mu cos(theta)
+        resIm = cIm + uIm + lIm; // 0
+
+        const [x0, y0] = toPx(0, 0);
+        const [xC, yC] = toPx(cRe, cIm);
+        const [xU, yU] = toPx(cRe + uRe, cIm + uIm);
+        const [xL, yL] = toPx(resRe, resIm);
+
+        drawCircleGuide(1);
+        drawArrow(ctx, x0, y0, xC, yC, COLOR_CARRIER, 2.2, "Carrier (1)", 1);
+        drawArrow(ctx, xC, yC, xU, yU, COLOR_USB, 2.0, "USB (μ/2)", 1);
+        drawArrow(ctx, xU, yU, xL, yL, COLOR_LSB, 2.0, "LSB (μ/2)", -1);
+        drawArrow(ctx, x0, y0, xL, yL, COLOR_RES, 3.4, "Resultant", -1);
+
+        waveTitle = `AM Envelope: 1 + μ·cos(ω_m t)  [μ=${mu.toFixed(2)}]`;
+        waveMin = Math.min(-0.2, 1 - mu - 0.25);
+        waveMax = Math.max(1.5, 1 + mu + 0.25);
+        $("rotorStats").textContent = `|Resultant| = ${Math.hypot(resRe, resIm).toFixed(2)} V (μ=${mu.toFixed(2)})`;
+        caption = mu <= 1
+          ? `AM: Carrier (gold) is fixed along Re; counter-rotating USB (+ωm) & LSB (−ωm) cancel imaginary parts so the resultant (green) stays real and traces 1 + μ·cos(ωm t).`
+          : `AM Overmodulation (μ=${mu.toFixed(2)} > 1): The resultant tip crosses zero into negative real values, causing 180° phase reversals (envelope detector distortion).`;
+      } else if (mode === "DSB") {
+        // Carrier absent; two sidebands of amplitude Am/2
+        const sbAmp = state.am * 0.5;
+        const uRe = sbAmp * Math.cos(theta), uIm = sbAmp * Math.sin(theta);
+        const lRe = sbAmp * Math.cos(-theta), lIm = sbAmp * Math.sin(-theta);
+        resRe = uRe + lRe; // Am * cos(theta)
+        resIm = uIm + lIm; // 0
+
+        const [x0, y0] = toPx(0, 0);
+        const [xU, yU] = toPx(uRe, uIm);
+        const [xL, yL] = toPx(resRe, resIm);
+
+        drawCircleGuide(state.am);
+        drawArrow(ctx, x0, y0, xU, yU, COLOR_USB, 2.2, "USB (Am/2)", 1);
+        drawArrow(ctx, xU, yU, xL, yL, COLOR_LSB, 2.2, "LSB (Am/2)", -1);
+        drawArrow(ctx, x0, y0, xL, yL, COLOR_RES, 3.4, "Resultant", -1);
+
+        waveTitle = `DSB-SC Envelope: A_m·cos(ω_m t)  [A_m=${state.am.toFixed(2)}]`;
+        waveMin = -state.am * 1.2;
+        waveMax = state.am * 1.2;
+        $("rotorStats").textContent = `Re{Resultant} = ${resRe.toFixed(2)} V (Carrier suppressed)`;
+        caption = `DSB-SC: With no carrier phasor, counter-rotating USB & LSB phasors sum along the real axis and oscillate symmetrically through zero (180° phase flips).`;
+      } else if (mode === "SSB") {
+        // Only one sideband rotating
+        const isUsb = state.ssbSide === "USB";
+        const ang = isUsb ? theta : -theta;
+        resRe = state.am * Math.cos(ang);
+        resIm = state.am * Math.sin(ang);
+
+        const [x0, y0] = toPx(0, 0);
+        const [xR, yR] = toPx(resRe, resIm);
+
+        drawCircleGuide(state.am);
+        drawArrow(ctx, x0, y0, xR, yR, isUsb ? COLOR_USB : COLOR_LSB, 2.4, isUsb ? "USB (+ωm)" : "LSB (−ωm)", 1);
+        drawArrow(ctx, x0, y0, xR, yR, COLOR_RES, 3.2, "Resultant", -1);
+
+        waveTitle = `SSB Real Part Re{z(t)} & Constant |z|=${state.am.toFixed(2)}`;
+        waveMin = -state.am * 1.2;
+        waveMax = state.am * 1.2;
+        $("rotorStats").textContent = `|Resultant| = ${state.am.toFixed(2)} V (Pure circle, ${state.ssbSide})`;
+        caption = `SSB (${state.ssbSide}): Carrier and opposite sideband are absent. A single rotating sideband traces a pure circle of constant radius A_m.`;
+      } else {
+        // FM: Carrier J0(β) + sidebands J_n(β) at ±n·fm for n = 1..4 using Jacobi-Anger e^(j β sin θ)
+        const J = computeBesselSeries(beta, 4);
+        let curRe = J[0], curIm = 0;
+
+        drawCircleGuide(1.0);
+        const [x0, y0] = toPx(0, 0);
+        const [xC, yC] = toPx(curRe, curIm);
+        drawArrow(ctx, x0, y0, xC, yC, COLOR_CARRIER, 2.4, Math.abs(J[0]) > 0.05 ? "C (J₀)" : "", 1);
+
+        for (let n = 1; n <= 4; n++) {
+          const jn = J[n];
+          // +n sideband: J_n(β) e^(+j n θ)
+          const uRe = jn * Math.cos(n * theta);
+          const uIm = jn * Math.sin(n * theta);
+          const [px1, py1] = toPx(curRe, curIm);
+          curRe += uRe; curIm += uIm;
+          const [px2, py2] = toPx(curRe, curIm);
+          drawArrow(ctx, px1, py1, px2, py2, COLOR_USB, 1.7, (n <= 2 && Math.abs(jn) > 0.06) ? `U${n}` : "", 1);
+
+          // -n sideband: (-1)^n J_n(β) e^(-j n θ)
+          const sgn = (n % 2 === 0) ? 1 : -1;
+          const lRe = sgn * jn * Math.cos(-n * theta);
+          const lIm = sgn * jn * Math.sin(-n * theta);
+          const [qx1, qy1] = toPx(curRe, curIm);
+          curRe += lRe; curIm += lIm;
+          const [qx2, qy2] = toPx(curRe, curIm);
+          drawArrow(ctx, qx1, qy1, qx2, qy2, COLOR_LSB, 1.7, (n <= 2 && Math.abs(jn) > 0.06) ? `L${n}` : "", -1);
+        }
+
+        resRe = curRe; resIm = curIm;
+        const [xR, yR] = toPx(resRe, resIm);
+        drawArrow(ctx, x0, y0, xR, yR, COLOR_RES, 3.4, "Resultant", -1);
+
+        const resLen = Math.hypot(resRe, resIm);
+        const resAngDeg = (Math.atan2(resIm, resRe) * 180) / Math.PI;
+        waveTitle = `FM Phase Swing φ(t) = β·sin(ω_m t)  [β=${beta.toFixed(2)}]`;
+        waveMin = -Math.max(1.2, beta * 1.15);
+        waveMax = Math.max(1.2, beta * 1.15);
+        $("rotorStats").textContent = `|Resultant| = ${resLen.toFixed(3)} V | ∠ = ${resAngDeg.toFixed(1)}° (n=1..4)`;
+        caption = `FM (β=${beta.toFixed(2)}): Carrier J₀(β) + Bessel sideband pairs (±n·fm, n=1..4) combine tip-to-tail so the resultant keeps near-constant amplitude (~1.00 V) while its phase angle swings ±β rad.`;
+      }
+
+      $("rotorCaption").textContent = caption;
+
+      // Draw Live Waveform Panel on Right
+      if (waveW > 60 && waveH > 40) {
+        ctx.save();
+        ctx.strokeStyle = "#2c3d59";
+        ctx.fillStyle = "#060a14";
+        ctx.fillRect(waveX, waveY, waveW, waveH);
+        ctx.strokeRect(waveX, waveY, waveW, waveH);
+
+        // Zero line in waveform panel
+        const yZero = waveY + ((waveMax - 0) / (waveMax - waveMin)) * waveH;
+        if (yZero >= waveY && yZero <= waveY + waveH) {
+          ctx.strokeStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.moveTo(waveX, yZero);
+          ctx.lineTo(waveX + waveW, yZero);
+          ctx.stroke();
+        }
+
+        // Title & Y limits
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(waveTitle, waveX, waveY - 8);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "9.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(waveMax.toFixed(1), waveX - 5, waveY + 8);
+        ctx.fillText(waveMin.toFixed(1), waveX - 5, waveY + waveH);
+
+        // Waveform curve (scrolling history from right edge = current theta)
+        ctx.beginPath();
+        ctx.rect(waveX, waveY, waveW, waveH);
+        ctx.clip();
+
+        const samples = 160;
+        const spanRad = 4 * Math.PI; // 2 cycles shown
+
+        const evalWave = (th) => {
+          if (mode === "AM") return 1 + mu * Math.cos(th);
+          if (mode === "DSB") return state.am * Math.cos(th);
+          if (mode === "SSB") return state.am * Math.cos(state.ssbSide === "USB" ? th : -th);
+          return beta * Math.sin(th);
+        };
+
+        // Constant envelope reference for SSB
+        if (mode === "SSB") {
+          const yEnv = waveY + ((waveMax - state.am) / (waveMax - waveMin)) * waveH;
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(waveX, yEnv);
+          ctx.lineTo(waveX + waveW, yEnv);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.strokeStyle = COLOR_RES;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        let curDotY = waveY + waveH / 2;
+        for (let i = 0; i <= samples; i++) {
+          const frac = i / samples; // 0 = left (past), 1 = right (now)
+          const th = theta - (1 - frac) * spanRad;
+          const val = evalWave(th);
+          const px = waveX + frac * waveW;
+          const py = waveY + ((waveMax - val) / (waveMax - waveMin)) * waveH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          if (i === samples) curDotY = py;
+        }
+        ctx.stroke();
+
+        // Current tip marker at right edge
+        ctx.fillStyle = COLOR_RES;
+        ctx.beginPath();
+        ctx.arc(waveX + waveW - 2, curDotY, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Legend header in top-left of cvRotor
+      ctx.font = "10.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      const items = [
+        { label: "Carrier", c: COLOR_CARRIER },
+        { label: "USB (+ωm)", c: COLOR_USB },
+        { label: "LSB (−ωm)", c: COLOR_LSB },
+        { label: "Resultant", c: COLOR_RES }
+      ];
+      let lx = 16;
+      for (const it of items) {
+        ctx.fillStyle = it.c;
+        ctx.fillRect(lx, 10, 10, 4);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.textAlign = "left";
+        ctx.fillText(it.label, lx + 14, 15);
+        lx += ctx.measureText(it.label).width + 28;
+      }
+    }
+
+    function rotorLoop(ts) {
+      if (!document.hidden) {
+        if (lastRotorTs === 0) lastRotorTs = ts;
+        const dt = Math.min(0.08, (ts - lastRotorTs) / 1000);
+        lastRotorTs = ts;
+        // ~0.5 Hz rotation regardless of real fm
+        rotorAngle = (rotorAngle + 2 * Math.PI * 0.5 * dt) % (2 * Math.PI * 100);
+        drawRotorPlot(rotorAngle);
+      } else {
+        lastRotorTs = ts;
+      }
+      requestAnimationFrame(rotorLoop);
+    }
+    requestAnimationFrame(rotorLoop);
+
+    // =========================================================
+    // PART C1: LIVE ANIMATION LOOP (~20 FPS FOR SYNTH SOURCES)
+    // =========================================================
+    let lastLiveTick = 0;
+
+    function liveAnimLoop(ts) {
+      if (liveAnimOn && !document.hidden && ["sine", "triangle", "pulse"].includes(state.signalType)) {
+        if (ts - lastLiveTick >= 50) { // ~20 fps
+          lastLiveTick = ts;
+          const step = Math.min(0.08, Math.max(0.012, (state.fm * 0.002 * N) / FS));
+          state.animPhase = (state.animPhase + step) % 1;
+          runSimulation();
+        }
+      }
+      requestAnimationFrame(liveAnimLoop);
+    }
+    requestAnimationFrame(liveAnimLoop);
+
+    $("btnLiveAnim").addEventListener("click", () => {
+      liveAnimOn = !liveAnimOn;
+      $("btnLiveAnim").classList.toggle("active-btn", liveAnimOn);
+      if (!liveAnimOn) {
+        state.animPhase = 0;
+        if (["sine", "triangle", "pulse"].includes(state.signalType)) {
+          runSimulation();
+        }
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        lastRotorTs = performance.now();
+        lastLiveTick = performance.now();
+      }
+    });
 
     // =========================================================
     // HOVER READOUTS ON PLOTS
@@ -2317,7 +2801,7 @@
             return;
           }
 
-          const len = out.length; // 2048
+          const len = out.length;
           let block = null;
 
           if (state.signalType === "audio" && uploadedAudioBuffer) {
@@ -2329,7 +2813,6 @@
           }
 
           if (audioPlayMode === "orig") {
-            // Take central slice to match recovered alignment
             for (let i = 0; i < len; i++) {
               out[i] = Math.max(-1, Math.min(1, block[GUARD + i] * 0.6));
             }
@@ -2370,7 +2853,6 @@
       if (gainNode) gainNode.gain.value = state.volume * 0.35;
     });
 
-    // Audio file upload
     $("audioUpload").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -2378,7 +2860,6 @@
         initAudioEngine();
         const arr = await file.arrayBuffer();
         const decoded = await audioCtx.decodeAudioData(arr);
-        // Downmix to mono & resample if needed
         const ch0 = decoded.getChannelData(0);
         if (decoded.sampleRate === FS) {
           uploadedAudioBuffer = new Float32Array(ch0);
@@ -2415,7 +2896,6 @@
       ctx.fillStyle = "#0b1220";
       ctx.fillRect(0, 0, w, h);
 
-      // Moving SMPTE-inspired bars
       const barColors = ["#ffffff", "#e2e800", "#00e2e2", "#00d400", "#d400d4", "#e00000", "#0022ee"];
       const bw = w / barColors.length;
       for (let i = 0; i < barColors.length; i++) {
@@ -2423,7 +2903,6 @@
         ctx.fillRect(i * bw, 0, Math.ceil(bw), h * 0.58);
       }
 
-      // Moving radar sweep & bouncing circle
       const bx = w * 0.5 + Math.cos(t * 2.1) * (w * 0.34);
       const by = h * 0.78 + Math.sin(t * 3.4) * (h * 0.12);
       ctx.fillStyle = "#f8fafc";
@@ -2451,9 +2930,8 @@
 
       const imgData = vidSampleCtx.getImageData(0, 0, VID_W, VID_H);
       const px = imgData.data;
-      const numPix = VID_W * VID_H; // 3072 pixels inside N=4096
+      const numPix = VID_W * VID_H;
 
-      // Render original preview
       const origImg = ctxVidOrig.createImageData(VID_W, VID_H);
       for (let i = 0; i < numPix; i++) {
         const y = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
@@ -2463,23 +2941,19 @@
         origImg.data[i * 4 + 3] = 255;
         currentVideoFrameSig[GUARD + i] = (y / 127.5) - 1.0;
       }
-      // Pad borders cleanly
       for (let i = 0; i < GUARD; i++) currentVideoFrameSig[i] = currentVideoFrameSig[GUARD];
       for (let i = GUARD + numPix; i < N; i++) currentVideoFrameSig[i] = currentVideoFrameSig[GUARD + numPix - 1];
 
-      // Draw crisp scaled original preview
       const tempOrig = document.createElement("canvas");
       tempOrig.width = VID_W; tempOrig.height = VID_H;
       tempOrig.getContext("2d").putImageData(origImg, 0, 0);
       ctxVidOrig.imageSmoothingEnabled = false;
       ctxVidOrig.drawImage(tempOrig, 0, 0, cvVidOrig.width, cvVidOrig.height);
 
-      // Modulate -> Channel -> Demodulate the scanline signal!
       const msgBlock = new Float64Array(N);
       for (let i = 0; i < N; i++) msgBlock[i] = state.am * currentVideoFrameSig[i];
       const sim = runSimulation(msgBlock);
 
-      // Reconstruct luminance pixels from recovered signal
       const recImg = ctxVidRec.createImageData(VID_W, VID_H);
       const scaleInv = 1 / Math.max(0.05, state.am);
       for (let i = 0; i < numPix; i++) {
@@ -2497,7 +2971,7 @@
 
     let lastVideoTick = 0;
     function videoLoop(ts) {
-      if (videoPlaying && ts - lastVideoTick > 55) { // ~18 fps real-time scanline modem
+      if (videoPlaying && ts - lastVideoTick > 55) {
         lastVideoTick = ts;
         if (!videoIsUploaded) {
           videoDemoTime = (videoDemoTime + 0.055) % 30.0;
@@ -2623,6 +3097,7 @@
       } else {
         runSimulation();
       }
+      drawRotorPlot(rotorAngle);
     }
 
     wireSegment("signalTypeGroup", "signalType", () => {
@@ -2692,6 +3167,8 @@
     // Reset All
     $("btnReset").addEventListener("click", () => {
       Object.assign(state, defaultState);
+      liveAnimOn = false;
+      $("btnLiveAnim").classList.remove("active-btn");
       setAudioMode("none");
       videoPlaying = false;
       videoIsUploaded = false;
@@ -2699,7 +3176,6 @@
       $("btnPlayVideo").classList.remove("active-btn");
       waterfallHistory.length = 0;
 
-      // Sync UI inputs back to defaults
       selectSegment("signalTypeGroup", state.signalType);
       selectSegment("modModeGroup", state.modMode);
       selectSegment("ssbSideGroup", state.ssbSide);
@@ -2736,14 +3212,13 @@
 
     window.addEventListener("resize", () => {
       drawAllPlots();
+      drawRotorPlot(rotorAngle);
     });
 
     // Initial Boot
     triggerUpdate();
-    // Seed a few initial waterfall frames & initial video preview frame
     for (let i = 0; i < 6; i++) runSimulation();
     drawTestPatternFrame(0);
-    // Draw initial video canvases without changing signalType away from sine
     vidSampleCtx.drawImage(vidSampleCanvas, 0, 0);
     ctxVidOrig.imageSmoothingEnabled = false;
     ctxVidOrig.drawImage(vidSampleCanvas, 0, 0, cvVidOrig.width, cvVidOrig.height);
@@ -2753,3 +3228,4 @@
   </script>
 </body>
 </html>
+```

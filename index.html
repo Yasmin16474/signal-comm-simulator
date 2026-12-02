@@ -1713,6 +1713,19 @@
       // Bessel sidebands if FM
       const beta = state.df / Math.max(1, state.fm);
       const bessel = state.modMode === "FM" ? computeBesselSeries(beta, 10) : null;
+      // Tx vs. Rx comparison (sTx vs. rChannel)
+      let mseSum = 0, dotTxRx = 0, normTx = 0, normRx = 0;
+      const compCount = N - 2 * GUARD;
+      for (let i = GUARD; i < N - GUARD; i++) {
+        const diff = sTx[i] - rChannel[i];
+        mseSum += diff * diff;
+        dotTxRx += sTx[i] * rChannel[i];
+        normTx += sTx[i] * sTx[i];
+        normRx += rChannel[i] * rChannel[i];
+      }
+      const txRxMse = mseSum / Math.max(1, compCount);
+      const denomCorr = Math.sqrt(normTx * normRx);
+      const txRxCorr = denomCorr > 1e-12 ? dotTxRx / denomCorr : 0;
 
       lastSim = {
         mOrig,
@@ -1732,6 +1745,8 @@
         pnPre,
         snrPreDb,
         snrPostDb,
+        txRxMse,
+        txRxCorr,
         gainLin,
         bessel,
         beta,
